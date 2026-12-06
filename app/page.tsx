@@ -1,4 +1,4 @@
-"use client";
+import type { Metadata } from "next";
 
 import { SmoothScrollProvider } from "@/components/ui/smooth-scroll";
 import { CustomCursor } from "@/components/ui/custom-cursor";
@@ -11,6 +11,8 @@ import { SkillsSection } from "@/components/sections/skills-section";
 import { AboutSection } from "@/components/sections/about-section";
 import { ExperienceSection } from "@/components/sections/experience-section";
 import { ContactSection } from "@/components/sections/contact-section";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (

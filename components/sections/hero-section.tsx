@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
-import { ArrowDown, ArrowUpRight, Compass, ShieldCheck, Cpu } from "lucide-react";
-import { GithubIcon } from "@/components/ui/icons";
+import Link from "next/link";
+import { ArrowDown, Compass, ShieldCheck, Cpu, Mail } from "lucide-react";
+import { profile } from "@/lib/site";
 
 export function HeroSection() {
   return (
@@ -40,8 +40,8 @@ export function HeroSection() {
           <p
             className="text-base sm:text-lg md:text-xl text-[#a6a69f] font-light leading-relaxed"
           >
-            My projects include a fraud investigation dashboard that follows links between accounts
-            and a rover that plans its route from a live camera feed.
+            I build tools that explain a fraud alert, score suspicious URLs, and show how
+            a service scales under load.
           </p>
         </div>
 
@@ -55,22 +55,19 @@ export function HeroSection() {
             <ArrowDown className="w-4 h-4" aria-hidden="true" />
           </a>
 
-          <a
-            href="#about"
+          <Link
+            href="/resume"
             className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-[#f5f4ef] border border-white/[0.1] font-mono text-xs sm:text-sm tracking-wider uppercase transition-all cursor-pointer"
           >
-            <span>About Me</span>
-          </a>
+            <span>View résumé</span>
+          </Link>
 
           <a
-            href="https://github.com/nikhi20-900"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/[0.02] hover:bg-white/[0.06] text-[#a6a69f] hover:text-[#f5f4ef] border border-white/[0.08] font-mono text-xs sm:text-sm tracking-wider uppercase transition-all ml-auto hidden sm:inline-flex"
+            href={`mailto:${profile.email}`}
+            className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.02] px-6 py-3.5 font-mono text-xs uppercase tracking-wider text-[#a6a69f] transition-colors hover:bg-white/[0.06] hover:text-[#f5f4ef] sm:ml-auto sm:text-sm"
           >
-            <GithubIcon className="w-4 h-4" />
-            <span>GitHub</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
+            <Mail className="size-4" aria-hidden="true" />
+            <span>Email</span>
           </a>
         </div>
       </div>

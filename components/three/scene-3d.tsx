@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useMemo } from "react";
+import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
@@ -9,28 +9,23 @@ interface ObjectSceneProps {
   mousePos: { x: number; y: number };
 }
 
+const particlePositions = new Float32Array(500 * 3);
+for (let index = 0; index < particlePositions.length; index += 3) {
+  const radius = 2.2 + Math.random() * 1.6;
+  const theta = Math.random() * Math.PI * 2;
+  const phi = Math.acos(Math.random() * 2 - 1);
+
+  particlePositions[index] = radius * Math.sin(phi) * Math.cos(theta);
+  particlePositions[index + 1] = radius * Math.sin(phi) * Math.sin(theta);
+  particlePositions[index + 2] = radius * Math.cos(phi);
+}
+
 export function CoreMorphObject({ scrollProgress, mousePos }: ObjectSceneProps) {
   const meshRef = useRef<THREE.Mesh>(null!);
   const wireframeRef = useRef<THREE.Mesh>(null!);
   const pointsRef = useRef<THREE.Points>(null!);
   const ringGroupRef = useRef<THREE.Group>(null!);
   const timeRef = useRef(0);
-
-  // Subtle ambient particle cloud
-  const [particlePositions, particleCount] = useMemo(() => {
-    const count = 500;
-    const positions = new Float32Array(count * 3);
-    for (let i = 0; i < count; i++) {
-      const radius = 2.2 + Math.random() * 1.6;
-      const theta = Math.random() * Math.PI * 2;
-      const phi = Math.acos(Math.random() * 2 - 1);
-
-      positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
-      positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
-      positions[i * 3 + 2] = radius * Math.cos(phi);
-    }
-    return [positions, count];
-  }, []);
 
   useFrame((_, delta) => {
     timeRef.current += delta;

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
-import { motion, useMotionValue, useSpring, useTransform, AnimatePresence } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform, AnimatePresence, type MotionValue } from "framer-motion";
 import { Compass, User, FolderGit2, Layers, Milestone, Mail, Terminal } from "lucide-react";
 import { useLenis } from "@/components/ui/smooth-scroll";
 import { cn } from "@/lib/utils";
@@ -11,7 +11,7 @@ interface DockItemProps {
   href?: string;
   icon: React.ElementType;
   isActive?: boolean;
-  mouseX: any;
+  mouseX: MotionValue<number>;
   onClick: () => void;
   badge?: string;
 }
