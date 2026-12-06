@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { ArrowLeft } from "lucide-react";
+import { OptionalWebGL } from "@/components/three/optional-webgl";
 
 function InteractiveToy() {
   const meshRef = useRef<THREE.Mesh>(null!);
@@ -65,10 +66,12 @@ export default function NotFound() {
       </div>
 
       {/* Interactive 3D Canvas in center */}
-      <div className="absolute inset-0 flex items-center justify-center pointer-events-auto">
-        <Canvas camera={{ position: [0, 0, 4.5], fov: 45 }} gl={{ antialias: true, alpha: true }}>
-          <InteractiveToy />
-        </Canvas>
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none" aria-hidden="true">
+        <OptionalWebGL>
+          <Canvas camera={{ position: [0, 0, 4.5], fov: 45 }} gl={{ antialias: true, alpha: true }}>
+            <InteractiveToy />
+          </Canvas>
+        </OptionalWebGL>
       </div>
 
       {/* Center text overlay */}
@@ -80,8 +83,7 @@ export default function NotFound() {
           404 ERROR
         </h1>
         <p className="text-base text-[#a6a69f] leading-relaxed mb-8">
-          The requested path does not exist in this deployment. You can inspect the ambient geometric
-          knot or return to the main editorial document.
+          This page could not be found. Return home to explore the portfolio.
         </p>
 
         <div className="pointer-events-auto inline-block">

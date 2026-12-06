@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight, X, Cpu, Network, ShieldCheck, Flame, CheckCircle, AlertCircle, Eye } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import fraudDashboard from "@/public/projects/fraud-dashboard.webp";
+import { ArrowUpRight, X, Cpu, Network, ShieldCheck, Flame, CheckCircle, AlertCircle } from "lucide-react";
 import { GithubIcon } from "@/components/ui/icons";
 import { SpotlightCard } from "@/components/ui/spotlight-card";
 
@@ -95,7 +96,7 @@ const PROJECTS: ProjectItem[] = [
       "Simulated in Gazebo and deployed on a Raspberry Pi-powered UGV",
     ],
     notYet: [
-      "Repository not public — hardware build for Smart India Hackathon 2025; repository not public",
+      "The Smart India Hackathon 2025 hardware repository is private",
       "Outdoor vision focus — pipeline optimized for outdoor terrain; no indoor LiDAR SLAM integration",
     ],
     evidenceNote: "Hardware build for Smart India Hackathon 2025 — repository not public.",
@@ -182,29 +183,44 @@ const PROJECTS: ProjectItem[] = [
 export function WorkSection() {
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
 
-  // Keyboard accessibility: ESC closes modal
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const firstCloseRef = useRef<HTMLButtonElement>(null);
+  const lastCloseRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setActiveProject(null);
-      }
-    };
-
-    if (activeProject) {
-      window.addEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "hidden";
+    if (activeProject && !dialogRef.current?.open) {
+      dialogRef.current?.showModal();
     }
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "auto";
-    };
   }, [activeProject]);
+
+  function closeDossier() {
+    dialogRef.current?.close();
+  }
+
+  function keepDossierFocus(event: React.KeyboardEvent<HTMLDialogElement>) {
+    if (event.key !== "Tab") return;
+
+    const first = firstCloseRef.current;
+    const last = lastCloseRef.current;
+    if (event.shiftKey && event.target === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && event.target === last) {
+      event.preventDefault();
+      first?.focus();
+    }
+  }
+
+  function restoreDossierFocus() {
+    setActiveProject(null);
+    triggerRef.current?.focus({ preventScroll: true });
+  }
 
   return (
     <section
       id="selected-work"
-      className="relative w-full px-5 sm:px-8 md:px-12 py-24 sm:py-32 z-10 border-t divider-subtle"
+      className="scroll-mt-16 relative w-full px-5 sm:px-8 md:px-12 py-24 sm:py-32 z-10 border-t divider-subtle"
     >
       <div className="max-w-5xl mx-auto">
         {/* Section Header */}
@@ -232,25 +248,14 @@ export function WorkSection() {
             return (
               <SpotlightCard
                 key={project.id}
-                role="button"
-                tabIndex={0}
-                data-cursor="view"
-                onClick={() => setActiveProject(project)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setActiveProject(project);
-                  }
-                }}
-                className="group p-6 sm:p-10 border border-white/[0.08] hover:border-[#f97316]/50 transition-all duration-300 cursor-pointer bg-[#13161e]/90 backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f97316]"
-                aria-label={`Open case dossier for ${project.title}`}
+                className="group p-6 sm:p-10 border border-white/[0.08] hover:border-[#f97316]/50 transition-all duration-300 bg-[#13161e]/90 backdrop-blur-md"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
                   {/* Left Column: Number, Title, Status & Problem */}
                   <div className="lg:col-span-5 space-y-3">
                     <div className="flex items-center gap-3">
                       <span className="font-mono text-xs text-[#a6a69f]">
-                        {project.number} // {project.year}
+                        {project.number} {"//"} {project.year}
                       </span>
                       <span
                         className={`text-[9px] font-mono px-2 py-0.5 rounded border font-bold uppercase ${
@@ -271,7 +276,7 @@ export function WorkSection() {
                     </div>
 
                     <p className="font-mono text-[11px] text-[#a6a69f] uppercase tracking-wider">
-                      {project.category}
+                      {project.role}
                     </p>
 
                     <p className="text-xs sm:text-sm text-[#f5f4ef]/80 font-light leading-relaxed pt-1">
@@ -284,6 +289,26 @@ export function WorkSection() {
                     <p className="text-xs sm:text-sm text-[#f5f4ef] font-medium leading-relaxed">
                       {project.value}
                     </p>
+
+                    {project.id === "fraud-agent" && (
+                      <figure className="space-y-2">
+                        <Image
+                          src={fraudDashboard}
+                          alt="Fraud Investigation Agent dashboard showing case totals and a priority investigation queue"
+                          sizes="(min-width: 1024px) 550px, (min-width: 640px) 90vw, 80vw"
+                          className="h-auto w-full rounded-xl border border-white/10"
+                        />
+                        <figcaption className="text-[11px] text-[#a6a69f]">
+                          Dashboard preview with synthetic case data
+                        </figcaption>
+                      </figure>
+                    )}
+
+                    {project.id === "navigen" && (
+                      <p className="text-xs text-[#a6a69f]">
+                        Physical rover demonstrated at Smart India Hackathon 2025 · Raspberry Pi + ESP32
+                      </p>
+                    )}
 
                     {/* Architecture Execution Flow Strip */}
                     <div className="p-3 rounded-xl bg-[#090b10] border border-white/[0.06] font-mono text-[11px] text-[#f97316] font-medium break-words">
@@ -303,9 +328,33 @@ export function WorkSection() {
                         ))}
                       </div>
 
-                      <div className="flex items-center gap-1.5 text-xs font-mono font-semibold text-[#f97316] group-hover:translate-x-1 transition-transform">
-                        <span>Inspect Dossier</span>
-                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      <div className="flex flex-wrap items-center gap-4 text-xs font-mono font-semibold">
+                        {project.github && (
+                          <a
+                            href={project.github}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`View source for ${project.title} on GitHub (opens in a new tab)`}
+                            className="inline-flex items-center gap-1.5 text-[#f5f4ef] hover:text-[#f97316] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f97316]"
+                          >
+                            <GithubIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                            View source
+                          </a>
+                        )}
+                        <button
+                          type="button"
+                          aria-haspopup="dialog"
+                          aria-label={`Open case dossier for ${project.title}`}
+                          data-cursor="view"
+                          onClick={(event) => {
+                            triggerRef.current = event.currentTarget;
+                            setActiveProject(project);
+                          }}
+                          className="inline-flex items-center gap-1.5 text-[#f97316] cursor-pointer hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f97316]"
+                        >
+                          View case study
+                          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -316,139 +365,141 @@ export function WorkSection() {
         </div>
       </div>
 
-      {/* Case Study Modal / Full Technical Dossier */}
-      <AnimatePresence>
-        {activeProject && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md"
-            onClick={() => setActiveProject(null)}
+      {activeProject && (
+        <dialog
+          ref={dialogRef}
+          aria-labelledby="case-dossier-title"
+          data-lenis-prevent
+          onClose={restoreDossierFocus}
+          onKeyDown={keepDossierFocus}
+          onClick={(event) => {
+            if (event.target !== event.currentTarget) return;
+            const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect();
+            if (
+              event.clientX < left || event.clientX > right ||
+              event.clientY < top || event.clientY > bottom
+            ) {
+              closeDossier();
+            }
+          }}
+          className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-3xl max-h-[90dvh] overflow-y-auto overscroll-contain bg-[#11141d] border border-white/[0.12] rounded-3xl p-6 sm:p-10 text-[#f5f4ef] shadow-2xl backdrop:bg-black/80 backdrop:backdrop-blur-md"
+        >
+          {/* Close Button */}
+          <button
+            ref={firstCloseRef}
+            onClick={closeDossier}
+            className="absolute top-6 right-6 p-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#f5f4ef] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[#f97316]"
+            autoFocus
+            aria-label="Close dossier (Escape)"
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.96, y: 15 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-[#11141d] border border-white/[0.12] rounded-3xl p-6 sm:p-10 text-[#f5f4ef] shadow-2xl"
-              role="dialog"
-              aria-modal="true"
-              aria-label={`Case dossier for ${activeProject.title}`}
+            <X className="w-5 h-5" />
+          </button>
+
+          {/* Eyebrow & Status */}
+          <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-[#a6a69f] mb-3">
+            <span>DOSSIER // {activeProject.number}</span>
+            <span
+              className={`font-bold px-2 py-0.5 rounded border uppercase text-[10px] ${
+                activeProject.status === "BUILT" ? "badge-built" : "badge-building"
+              }`}
             >
-              {/* Close Button */}
-              <button
-                onClick={() => setActiveProject(null)}
-                className="absolute top-6 right-6 p-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#f5f4ef] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[#f97316]"
-                aria-label="Close dossier (Escape)"
-              >
-                <X className="w-5 h-5" />
-              </button>
-
-              {/* Eyebrow & Status */}
-              <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-[#a6a69f] mb-3">
-                <span>DOSSIER // {activeProject.number}</span>
-                <span
-                  className={`font-bold px-2 py-0.5 rounded border uppercase text-[10px] ${
-                    activeProject.status === "BUILT" ? "badge-built" : "badge-building"
-                  }`}
-                >
-                  STATUS · {activeProject.status}
-                </span>
-                <span>YEAR {activeProject.year}</span>
-                <span className="text-[#f97316]">{activeProject.category}</span>
-              </div>
-
-              {/* Title & Role */}
-              <h2 className="text-2xl sm:text-4xl font-black tracking-tight mb-2">
-                {activeProject.title}
-              </h2>
-              <p className="font-mono text-xs text-[#f97316] uppercase mb-4 tracking-wider">
-                {activeProject.role}
-              </p>
-
-              <p className="text-sm sm:text-base text-[#a6a69f] leading-relaxed mb-6 font-light">
-                {activeProject.value}
-              </p>
-
-              {/* Architecture Flow */}
-              <div className="p-3.5 rounded-xl bg-[#0a0c12] border border-white/[0.08] font-mono text-xs text-[#f97316] mb-6">
-                <span className="text-[#a6a69f] block text-[10px] uppercase tracking-wider mb-1">
-                  SYSTEM FLOW:
-                </span>
-                {activeProject.flow}
-              </div>
-
-              {/* IMPLEMENTED vs NOT YET — Honest Engineering Boundary */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                {/* Implemented Section */}
-                <div className="p-5 rounded-2xl border border-[#84a98c]/25 bg-[#84a98c]/[0.04]">
-                  <div className="text-[11px] font-mono text-[#84a98c] uppercase tracking-widest font-bold mb-3 flex items-center gap-2">
-                    <CheckCircle className="w-4 h-4 text-[#84a98c]" />
-                    <span>{activeProject.implementedHeader}</span>
-                  </div>
-                  <ul className="space-y-2 font-mono text-xs text-[#f5f4ef]/90 leading-relaxed">
-                    {activeProject.implemented.map((item, idx) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <span className="text-[#84a98c] shrink-0 font-bold">✓</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* NOT YET · Honest Boundary */}
-                <div className="p-5 rounded-2xl border border-white/[0.08] bg-white/[0.02]">
-                  <div className="text-[11px] font-mono text-[#a6a69f] uppercase tracking-widest font-bold mb-3 flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 text-orange-400" />
-                    <span>NOT YET · HONEST BOUNDARY</span>
-                  </div>
-                  <ul className="space-y-2 font-mono text-xs text-[#a6a69f] leading-relaxed">
-                    {activeProject.notYet.map((item, idx) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <span className="text-orange-400 shrink-0">·</span>
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-
-              {/* Evidence Bar */}
-              <div className="p-3.5 rounded-xl bg-[#0a0c12] border border-white/[0.08] font-mono text-xs text-[#a6a69f] mb-6 flex items-center gap-2.5">
-                <span className="text-[#f97316] font-bold uppercase shrink-0">EVIDENCE:</span>
-                <span>{activeProject.evidenceNote}</span>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t divider-subtle">
-                <div className="flex flex-wrap gap-3">
-                  {activeProject.github ? (
-                    <a
-                      href={activeProject.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#f5f4ef] text-[#0d0f14] text-xs font-mono font-bold hover:bg-white transition-all shadow-md focus-visible:ring-2 focus-visible:ring-[#f97316]"
-                    >
-                      <GithubIcon className="w-4 h-4" />
-                      <span>{activeProject.linkLabel}</span>
-                    </a>
-                  ) : (
-                    <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs font-mono text-[#a6a69f]">
-                      <span>CASE STUDY · HARDWARE BUILD (REPOSITORY NOT PUBLIC)</span>
-                    </span>
-                  )}
-                </div>
-
-                <button
-                  onClick={() => setActiveProject(null)}
-                  className="px-5 py-2.5 rounded-full border border-white/[0.15] hover:border-[#f97316] text-xs font-mono text-[#f5f4ef] hover:text-[#f97316] transition-colors cursor-pointer"
-                >
-                  Close Dossier [ESC]
-                </button>
-              </div>
-            </motion.div>
+              STATUS · {activeProject.status}
+            </span>
+            <span>YEAR {activeProject.year}</span>
+            <span className="text-[#f97316]">{activeProject.category}</span>
           </div>
-        )}
-      </AnimatePresence>
+
+          {/* Title & Role */}
+          <h2 id="case-dossier-title" className="text-2xl sm:text-4xl font-black tracking-tight mb-2">
+            {activeProject.title}
+          </h2>
+          <p className="font-mono text-xs text-[#f97316] uppercase mb-4 tracking-wider">
+            {activeProject.role}
+          </p>
+
+          <p className="text-sm sm:text-base text-[#a6a69f] leading-relaxed mb-6 font-light">
+            {activeProject.value}
+          </p>
+
+          {/* Architecture Flow */}
+          <div className="p-3.5 rounded-xl bg-[#0a0c12] border border-white/[0.08] font-mono text-xs text-[#f97316] mb-6">
+            <span className="text-[#a6a69f] block text-[10px] uppercase tracking-wider mb-1">
+              SYSTEM FLOW:
+            </span>
+            {activeProject.flow}
+          </div>
+
+          {/* IMPLEMENTED vs NOT YET — Honest Engineering Boundary */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            {/* Implemented Section */}
+            <div className="p-5 rounded-2xl border border-[#84a98c]/25 bg-[#84a98c]/[0.04]">
+              <div className="text-[11px] font-mono text-[#84a98c] uppercase tracking-widest font-bold mb-3 flex items-center gap-2">
+                <CheckCircle className="w-4 h-4 text-[#84a98c]" />
+                <span>{activeProject.implementedHeader}</span>
+              </div>
+              <ul className="space-y-2 font-mono text-xs text-[#f5f4ef]/90 leading-relaxed">
+                {activeProject.implemented.map((item, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="text-[#84a98c] shrink-0 font-bold">✓</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* NOT YET · Honest Boundary */}
+            <div className="p-5 rounded-2xl border border-white/[0.08] bg-white/[0.02]">
+              <div className="text-[11px] font-mono text-[#a6a69f] uppercase tracking-widest font-bold mb-3 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-orange-400" />
+                <span>NOT YET · HONEST BOUNDARY</span>
+              </div>
+              <ul className="space-y-2 font-mono text-xs text-[#a6a69f] leading-relaxed">
+                {activeProject.notYet.map((item, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="text-orange-400 shrink-0">·</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Evidence Bar */}
+          <div className="p-3.5 rounded-xl bg-[#0a0c12] border border-white/[0.08] font-mono text-xs text-[#a6a69f] mb-6 flex items-center gap-2.5">
+            <span className="text-[#f97316] font-bold uppercase shrink-0">EVIDENCE:</span>
+            <span>{activeProject.evidenceNote}</span>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t divider-subtle">
+            <div className="flex flex-wrap gap-3">
+              {activeProject.github ? (
+                <a
+                  href={activeProject.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#f5f4ef] text-[#0d0f14] text-xs font-mono font-bold hover:bg-white transition-all shadow-md focus-visible:ring-2 focus-visible:ring-[#f97316]"
+                >
+                  <GithubIcon className="w-4 h-4" />
+                  <span>{activeProject.linkLabel}</span>
+                </a>
+              ) : (
+                <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.04] border border-white/[0.08] text-xs font-mono text-[#a6a69f]">
+                  <span>CASE STUDY · HARDWARE BUILD (REPOSITORY NOT PUBLIC)</span>
+                </span>
+              )}
+            </div>
+
+            <button
+              ref={lastCloseRef}
+              onClick={closeDossier}
+              className="px-5 py-2.5 rounded-full border border-white/[0.15] hover:border-[#f97316] text-xs font-mono text-[#f5f4ef] hover:text-[#f97316] transition-colors cursor-pointer"
+            >
+              Close Dossier [ESC]
+            </button>
+          </div>
+        </dialog>
+      )}
     </section>
   );
 }

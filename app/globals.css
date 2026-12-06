@@ -110,6 +110,10 @@ body {
   border-color: rgba(245, 244, 239, 0.08);
 }
 
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+
 /* Reduced Motion Override */
 @media (prefers-reduced-motion: reduce) {
   html {

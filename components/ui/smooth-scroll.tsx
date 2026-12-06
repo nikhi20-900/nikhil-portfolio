@@ -21,61 +21,68 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   const [lenisInstance, setLenisInstance] = useState<Lenis | null>(null);
 
   useEffect(() => {
-    // Check user preference
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (prefersReducedMotion) {
-      return;
-    }
-
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     gsap.registerPlugin(ScrollTrigger);
 
-    const lenis = new Lenis({
-      duration: 1.25,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: "vertical",
-      gestureOrientation: "vertical",
-      smoothWheel: true,
-      wheelMultiplier: 1.05,
-      touchMultiplier: 1.6,
-    });
+    let dispose: (() => void) | undefined;
 
-    setLenisInstance(lenis);
+    function syncMotionPreference() {
+      dispose?.();
+      dispose = undefined;
 
-    lenis.on("scroll", ScrollTrigger.update);
+      if (motion.matches) {
+        setLenisInstance(null);
+        return;
+      }
 
-    const tickerCb = (time: number) => {
-      lenis.raf(time * 1000);
-    };
+      const lenis = new Lenis({
+        duration: 1.25,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        orientation: "vertical",
+        gestureOrientation: "vertical",
+        smoothWheel: true,
+        wheelMultiplier: 1.05,
+        touchMultiplier: 1.6,
+      });
 
-    gsap.ticker.add(tickerCb);
-    gsap.ticker.lagSmoothing(0);
+      setLenisInstance(lenis);
+      lenis.on("scroll", ScrollTrigger.update);
+      const tickerCallback = (time: number) => lenis.raf(time * 1000);
+      gsap.ticker.add(tickerCallback);
+      gsap.ticker.lagSmoothing(0);
+
+      dispose = () => {
+        gsap.ticker.remove(tickerCallback);
+        lenis.destroy();
+      };
+    }
+
+    syncMotionPreference();
+    motion.addEventListener("change", syncMotionPreference);
 
     return () => {
-      gsap.ticker.remove(tickerCb);
-      lenis.destroy();
-      setLenisInstance(null);
+      motion.removeEventListener("change", syncMotionPreference);
+      dispose?.();
     };
   }, []);
 
-  const scrollTo = (
-    target: string | number | HTMLElement,
-    options?: { offset?: number; duration?: number }
-  ) => {
-    if (lenisInstance) {
+  const scrollTo: SmoothScrollContextType["scrollTo"] = (target, options) => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (lenisInstance && !reduced) {
       lenisInstance.scrollTo(target, options);
-    } else {
-      if (typeof target === "string") {
-        const el = document.querySelector(target);
-        el?.scrollIntoView({ behavior: "smooth" });
-      } else if (typeof target === "number") {
-        window.scrollTo({ top: target, behavior: "smooth" });
-      } else if (target instanceof HTMLElement) {
-        target.scrollIntoView({ behavior: "smooth" });
-      }
+      return;
     }
+
+    const element = typeof target === "string" ? document.querySelector(target) : target;
+    if (element === null) return;
+
+    const top = typeof element === "number"
+      ? element
+      : element.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({
+      top: top + (options?.offset ?? 0),
+      behavior: reduced ? "instant" : "smooth",
+    });
   };
 
   return (

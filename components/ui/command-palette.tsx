@@ -37,6 +37,7 @@ export function CommandPalette() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
+        if (document.querySelector("dialog:modal")) return;
         setIsOpen((prev) => !prev);
       }
       if (e.key === "Escape" && isOpen) {
