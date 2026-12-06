@@ -25,7 +25,7 @@ nikhil-portfolio/
 ├── app/
 │   ├── layout.tsx                # Global HTML wrapper, dark theme, SEO metadata
 │   ├── globals.css               # Design tokens, fluid clamp type, grain overlay
-│   ├── page.tsx                  # Main orchestration page (preloader + 3D + sections)
+│   ├── page.tsx                  # Main orchestration page (3D background + sections)
 │   └── not-found.tsx             # Interactive 3D toy / lost-in-space 404 page
 ├── components/
 │   ├── sections/
@@ -40,7 +40,6 @@ nikhil-portfolio/
 │   │   ├── persistent-canvas.tsx # Single background R3F canvas tied to scroll/mouse
 │   │   └── canvas-wrapper.tsx    # Dynamic client import (ssr: false)
 │   └── ui/
-│       ├── preloader.tsx         # 0→100 counter with name reveal
 │       ├── custom-cursor.tsx     # Reactive trailing spring cursor + "VIEW" label
 │       ├── magnetic-button.tsx   # Spring physics magnetic button
 │       ├── navbar-editorial.tsx  # Minimal top nav, progress bar, full-screen menu

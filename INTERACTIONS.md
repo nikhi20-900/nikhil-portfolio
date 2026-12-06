@@ -33,7 +33,6 @@ Central reference for all interaction upgrades across the portfolio.
 | **07** | **Parallax & Zoom Storytelling** | `about-section.tsx` | Ready to build |
 | **08** | **Floating Dock / Expandable Navigation** | `components/ui/dock.tsx` | Built & Verified |
 | **09** | **Command Palette (⌘K) + Terminal Mode** | `components/ui/command-palette.tsx` | Built & Verified |
-| **10** | **Asset-Linked Preloader & Curtain** | `preloader.tsx` | Built |
 | **11** | **Cyan Route Curtain Transitions** | `app/template.tsx` | Ready to build |
 | **12** | **Reactive "LET'S TALK" Footer** | `contact-section.tsx` | Ready to build |
 | **13** | **Velocity & Scroll-Reactive Shader** | `components/three/scene-3d.tsx` | Built & ready to enhance |
