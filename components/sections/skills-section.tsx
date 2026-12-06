@@ -1,15 +1,14 @@
-"use client";
-
 import React from "react";
 import { Bot, Network, Code, Server, ArrowUpRight } from "lucide-react";
-import { useLenis } from "@/components/ui/smooth-scroll";
+import Link from "next/link";
+import { findProject, projectPath } from "@/lib/projects";
 
 interface CapabilityGroup {
   number: string;
   title: string;
   description: string;
   icon: React.ElementType;
-  primaryProject: { name: string; targetId: string };
+  projectSlugs: string[];
   skills: { name: string; context: string }[];
 }
 
@@ -20,7 +19,7 @@ const CAPABILITY_GROUPS: CapabilityGroup[] = [
     description:
       "Deterministic reasoning loops, graph-based pattern detection, and retrieval-augmented generation that separate language understanding from verified decision logic.",
     icon: Network,
-    primaryProject: { name: "Fraud Investigation Agent & SchemeSaathi", targetId: "#selected-work" },
+    projectSlugs: ["fraud-investigation-agent", "phishing-url-detection"],
     skills: [
       { name: "TigerGraph & GSQL", context: "Relational fraud pattern queries" },
       { name: "LangGraph", context: "Stateful agent reasoning loops" },
@@ -35,7 +34,7 @@ const CAPABILITY_GROUPS: CapabilityGroup[] = [
     description:
       "Real-world hardware perception and motion planning under physical compute constraints, connecting sensors and motor control loops.",
     icon: Bot,
-    primaryProject: { name: "NAVIGEN Autonomous Ground Vehicle", targetId: "#selected-work" },
+    projectSlugs: ["navigen", "lpg-gas-leakage-dashboard"],
     skills: [
       { name: "ROS 2 Humble", context: "Nodes, topics & robot middleware" },
       { name: "OpenCV", context: "30 FPS edge obstacle segmentation" },
@@ -51,7 +50,7 @@ const CAPABILITY_GROUPS: CapabilityGroup[] = [
     description:
       "High-performance interactive interfaces, state synchronization, and accessible design systems built with strict type safety and modern web standards.",
     icon: Code,
-    primaryProject: { name: "LPG Dashboard & Portfolio Architecture", targetId: "#selected-work" },
+    projectSlugs: ["meeting-mind", "schemesaathi"],
     skills: [
       { name: "React & Next.js", context: "App Router, SSR & component architecture" },
       { name: "TypeScript", context: "Strict typing across client and server" },
@@ -64,22 +63,20 @@ const CAPABILITY_GROUPS: CapabilityGroup[] = [
     number: "04",
     title: "Infrastructure & Tooling",
     description:
-      "Developer environment rigor, containerized services, version control pipelines, and real-time database synchronization.",
+      "Containerized services, Kubernetes autoscaling, load testing, and application observability.",
     icon: Server,
-    primaryProject: { name: "Forge Terminal CLI & System Workflows", targetId: "#selected-work" },
+    projectSlugs: ["scaling-lunch-rush"],
     skills: [
       { name: "Git & GitHub CLI", context: "Version control & multi-stage workflows" },
       { name: "Docker", context: "Isolated build and execution containers" },
       { name: "Linux / Ubuntu", context: "Edge deployment & process telemetry" },
-      { name: "Firebase Realtime DB", context: "Live IoT telemetry synchronization" },
-      { name: "WebSockets", context: "Bidirectional state streaming" },
+      { name: "Kubernetes", context: "HPA and resource metrics" },
+      { name: "Prometheus & Grafana", context: "Application metrics and dashboards" },
     ],
   },
 ];
 
 export function SkillsSection() {
-  const { scrollTo } = useLenis();
-
   return (
     <section
       id="capabilities"
@@ -116,7 +113,7 @@ export function SkillsSection() {
                   {/* Top indicator & icon */}
                   <div className="flex items-center justify-between mb-4">
                     <span className="font-mono text-xs text-[#f97316] font-bold">
-                      {group.number} // DOMAIN
+                      {group.number} {"//"} DOMAIN
                     </span>
                     <div className="p-2 rounded-xl bg-white/[0.03] text-[#f97316]">
                       <Icon className="w-5 h-5" />
@@ -145,16 +142,22 @@ export function SkillsSection() {
                   </div>
                 </div>
 
-                {/* Direct Project Connection */}
-                <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs font-mono">
-                  <span className="text-[#a6a69f] text-[10px] uppercase">Demonstrated in:</span>
-                  <button
-                    onClick={() => scrollTo(group.primaryProject.targetId, { offset: -50 })}
-                    className="flex items-center gap-1 text-[#84a98c] hover:text-[#f5f4ef] transition-colors font-semibold cursor-pointer"
-                  >
-                    <span>{group.primaryProject.name}</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </button>
+                <div className="border-t border-white/10 pt-4 text-xs">
+                  <span className="font-mono text-[#a6a69f]">Demonstrated in</span>
+                  <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+                    {group.projectSlugs.map((slug) => {
+                      const project = findProject(slug);
+                      if (!project) return null;
+                      return (
+                        <li key={slug}>
+                          <Link href={projectPath(slug)} className="inline-flex items-center gap-1 font-semibold text-[#84a98c] hover:underline">
+                            {project.title}
+                            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
               </div>
             );

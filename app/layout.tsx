@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import "./globals.css";
-
-/* Deployed domain from README — do not invent alternate domains */
-const SITE_URL = "https://nikhil-portfolio-rose.vercel.app";
+import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  title: "Nikhil Chhetri — Systems & AI Engineer | 3D Interactive Portfolio",
+  metadataBase: new URL(siteUrl),
+  title: "Nikhil Chhetri — Applied AI & Full-Stack Portfolio",
   description:
-    "Portfolio of Nikhil Chhetri, developer building AI systems, graph engines, autonomous robotics, and interactive web experiences.",
+    "Engineering case studies by Nikhil Chhetri across applied AI, full-stack development, and cloud infrastructure.",
   keywords: [
     "Nikhil Chhetri",
     "Creative Developer",
@@ -23,18 +21,20 @@ export const metadata: Metadata = {
   creator: "Nikhil Chhetri",
   openGraph: {
     type: "website",
+    images: [{ url: "/share/portfolio", width: 1200, height: 630, alt: "Nikhil Chhetri portfolio" }],
     locale: "en_US",
-    url: SITE_URL,
+    url: siteUrl,
     siteName: "Nikhil Chhetri Portfolio",
-    title: "Nikhil Chhetri — Systems & AI Engineer | 3D Interactive Portfolio",
+    title: "Nikhil Chhetri — Applied AI & Full-Stack Portfolio",
     description:
-      "Interactive 3D portfolio showcasing work across autonomous robotics, graph fraud investigation, and modern AI engineering.",
+      "Engineering case studies across applied AI, full-stack development, and cloud infrastructure.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Nikhil Chhetri — Systems & AI Engineer | 3D Interactive Portfolio",
+    images: ["/share/portfolio"],
+    title: "Nikhil Chhetri — Applied AI & Full-Stack Portfolio",
     description:
-      "Interactive 3D portfolio showcasing work across autonomous robotics, graph fraud investigation, and modern AI engineering.",
+      "Engineering case studies across applied AI, full-stack development, and cloud infrastructure.",
   },
   icons: {
     icon: "/favicon.ico",

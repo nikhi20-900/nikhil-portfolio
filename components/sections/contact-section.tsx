@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { profile } from "@/lib/site";
 import { Copy, Check, ArrowUpRight, Clock, MapPin, Mail } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/icons";
 
 export function ContactSection() {
   const [copied, setCopied] = useState(false);
   const [time, setTime] = useState("");
-  const email = "nikhil142004@gmail.com";
+  const { email } = profile;
 
   // Bangalore IST Clock
   useEffect(() => {
@@ -122,7 +123,7 @@ export function ContactSection() {
 
             {/* GitHub Channel */}
             <a
-              href="https://github.com/nikhi20-900"
+              href={profile.github}
               target="_blank"
               rel="noopener noreferrer"
               className="p-5 rounded-2xl bg-[#090b10] border border-white/[0.06] hover:border-white/[0.18] transition-colors flex flex-col justify-between gap-3 group"
@@ -141,7 +142,7 @@ export function ContactSection() {
 
             {/* LinkedIn Channel */}
             <a
-              href="https://www.linkedin.com/in/nikhil-chhetri-115747284/"
+              href={profile.linkedin}
               target="_blank"
               rel="noopener noreferrer"
               className="p-5 rounded-2xl bg-[#090b10] border border-white/[0.06] hover:border-white/[0.18] transition-colors flex flex-col justify-between gap-3 group"

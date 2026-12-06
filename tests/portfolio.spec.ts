@@ -1,0 +1,65 @@
+import { expect, test } from "@playwright/test";
+
+test("the homepage and 404 work without WebGL on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.getByRole("link", { name: "Explore my work" }).click();
+  await expect(page).toHaveURL(/#selected-work$/);
+  await expect(page.getByRole("heading", { level: 3 }).first()).toHaveText("Fraud Investigation Agent");
+  await expect(page.getByRole("link", { name: "Email me" })).toBeVisible();
+  await expect(page.locator("canvas")).toHaveCount(0);
+
+  const response = await page.goto("/missing");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("link", { name: "Return to home" })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("quick view traps keyboard focus and returns it after Escape", async ({ page }) => {
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: "Open quick view for Fraud Investigation Agent" });
+  await trigger.press("Enter");
+
+  const dialog = page.getByRole("dialog", { name: "Fraud Investigation Agent" });
+  const first = dialog.getByRole("button", { name: "Close project quick view" });
+  const last = dialog.getByRole("button", { name: "Close", exact: true });
+
+  await expect(first).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(last).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(first).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(dialog.getByRole("link", { name: "Read the full case study" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test("capabilities link to the named project, which has a share image", async ({ page, request }) => {
+  await page.goto("/");
+  const capabilities = page.locator("#capabilities");
+  await capabilities.getByRole("link", { name: "Phishing URL Detection" }).click();
+  await expect(page).toHaveURL(/\/projects\/phishing-url-detection$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Phishing URL Detection");
+  await expect(page.getByRole("heading", { name: "Scope and limitations" })).toBeVisible();
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\/share\/phishing-url-detection$/);
+  const share = await request.get("/share/phishing-url-detection");
+  expect(share.ok()).toBeTruthy();
+  expect(share.headers()["content-type"]).toContain("image/png");
+});
+
+test("the hero links to a printable résumé with case studies", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "View résumé" }).click();
+  await expect(page).toHaveURL(/\/resume$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nikhil Chhetri");
+  await expect(page.getByRole("link", { name: "Scaling Lunch Rush" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Print or save PDF" })).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("navigation", { name: "Résumé actions" })).toBeHidden();
+});

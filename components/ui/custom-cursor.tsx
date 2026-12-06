@@ -1,13 +1,14 @@
 
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
+import { usePointerMotionDisabled } from "@/hooks/use-pointer-motion-disabled";
 
 export function CustomCursor() {
   const [cursorMode, setCursorMode] = useState<"default" | "hover" | "view">("default");
   const [isVisible, setIsVisible] = useState(false);
-  const [isTouch, setIsTouch] = useState(false);
+  const disabled = usePointerMotionDisabled();
 
   const mouseX = useMotionValue(-100);
   const mouseY = useMotionValue(-100);
@@ -17,18 +18,12 @@ export function CustomCursor() {
   const springY = useSpring(mouseY, { stiffness: 450, damping: 32 });
 
   useEffect(() => {
-    // Disable on touch devices or reduced motion
-    const touchCheck = window.matchMedia("(pointer: coarse)").matches;
-    const motionCheck = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (touchCheck || motionCheck) {
-      setIsTouch(true);
-      return;
-    }
+    if (disabled) return;
 
     const handleMouseMove = (e: MouseEvent) => {
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
-      if (!isVisible) setIsVisible(true);
+      setIsVisible(true);
 
       const target = e.target as HTMLElement | null;
       if (!target) return;
@@ -56,9 +51,9 @@ export function CustomCursor() {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("mouseleave", handleMouseLeave);
     };
-  }, [mouseX, mouseY, isVisible]);
+  }, [disabled, mouseX, mouseY]);
 
-  if (isTouch || !isVisible) return null;
+  if (disabled || !isVisible) return null;
 
   return (
     <div className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden" aria-hidden="true">

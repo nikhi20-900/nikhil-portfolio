@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import React, { useRef, useState } from "react";
+import { motion, useMotionValue, useSpring, useTransform, type HTMLMotionProps } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { usePointerMotionDisabled } from "@/hooks/use-pointer-motion-disabled";
 
-interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement> {
+interface SpotlightCardProps extends HTMLMotionProps<"div"> {
   children: React.ReactNode;
   className?: string;
   spotlightColor?: string;
@@ -20,8 +21,7 @@ export function SpotlightCard({
 }: SpotlightCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [isHovered, setIsHovered] = useState(false);
-  const [isTouch, setIsTouch] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const disabled = usePointerMotionDisabled();
 
   // Mouse coordinates relative to card
   const mouseX = useMotionValue(0);
@@ -36,15 +36,8 @@ export function SpotlightCard({
   const rotateX = useTransform(smoothMouseY, [-0.5, 0.5], [maxTilt, -maxTilt]);
   const rotateY = useTransform(smoothMouseX, [-0.5, 0.5], [-maxTilt, maxTilt]);
 
-  useEffect(() => {
-    setIsTouch(window.matchMedia("(pointer: coarse)").matches);
-    setPrefersReducedMotion(
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    );
-  }, []);
-
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current || isTouch || prefersReducedMotion) return;
+    if (!cardRef.current || disabled) return;
     const rect = cardRef.current.getBoundingClientRect();
 
     // Normalized [-0.5, 0.5]
@@ -56,7 +49,7 @@ export function SpotlightCard({
   };
 
   const handleMouseEnter = () => {
-    if (!isTouch && !prefersReducedMotion) setIsHovered(true);
+    if (!disabled) setIsHovered(true);
   };
 
   const handleMouseLeave = () => {
@@ -81,6 +74,7 @@ export function SpotlightCard({
     <motion.div
       ref={cardRef}
       onMouseMove={(e) => {
+        if (disabled) return;
         handleMouseMove(e);
         updateSpotlightPos(e);
       }}
@@ -88,18 +82,18 @@ export function SpotlightCard({
       onMouseLeave={handleMouseLeave}
       style={{
         perspective: 1000,
-        rotateX: isHovered && !isTouch && !prefersReducedMotion ? rotateX : 0,
-        rotateY: isHovered && !isTouch && !prefersReducedMotion ? rotateY : 0,
+        rotateX: isHovered && !disabled ? rotateX : 0,
+        rotateY: isHovered && !disabled ? rotateY : 0,
         transformStyle: "preserve-3d",
       }}
       className={cn(
         "relative rounded-3xl bg-[#121215]/90 border border-white/10 overflow-hidden transition-colors duration-300",
         className
       )}
-      {...(props as any)}
+      {...props}
     >
       {/* Radial Pointer-following Cyan Spotlight */}
-      {!isTouch && !prefersReducedMotion && (
+      {!disabled && (
         <div
           className="pointer-events-none absolute -inset-px transition-opacity duration-300 z-10"
           style={{
@@ -110,7 +104,7 @@ export function SpotlightCard({
       )}
 
       {/* Subtle border glow that illuminates near the cursor */}
-      {!isTouch && !prefersReducedMotion && (
+      {!disabled && (
         <div
           className="pointer-events-none absolute inset-0 rounded-3xl transition-opacity duration-300 z-10"
           style={{
@@ -126,7 +120,7 @@ export function SpotlightCard({
       <div
         className="relative z-20 h-full w-full"
         style={{
-          transform: isHovered && !isTouch && !prefersReducedMotion ? "translateZ(18px)" : "translateZ(0px)",
+          transform: isHovered && !disabled ? "translateZ(18px)" : "translateZ(0px)",
           transition: "transform 0.25s ease-out",
         }}
       >

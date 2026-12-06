@@ -66,6 +66,17 @@ npm run dev
 npm run build
 ```
 
+Run the same checks as the pull request workflow:
+
+```bash
+npm run lint
+npm run build
+npx playwright install chromium
+npm test
+```
+
+The selected projects, case studies, résumé, and share previews use the project records in `lib/projects.ts`.
+
 ---
 
 ## 🎨 How to Swap Content & Tune Animations

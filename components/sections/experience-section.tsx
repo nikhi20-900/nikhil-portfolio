@@ -61,7 +61,7 @@ const MILESTONES: MilestoneItem[] = [
       "Built Fraud Investigation Agent on TigerGraph GSQL and LangGraph cyclical state loops",
       "Authored 6 heuristic graph pattern detectors across 7 entity types (public repository)",
       "Designed SchemeSaathi phase 1 scaffold separating LLM language parsing from rules verification",
-      "Constructed LPG Gas Leakage real-time IoT dashboard connected to MQ-6 physical sensors",
+      "Constructed LPG Gas Leakage real-time IoT dashboard connected to the LPG prototype",
     ],
   },
   {
@@ -102,44 +102,42 @@ export function ExperienceSection() {
       return;
     }
 
-    gsap.fromTo(
-      lineRef.current,
-      { scaleY: 0 },
-      {
-        scaleY: 1,
-        ease: "none",
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top 65%",
-          end: "bottom 85%",
-          scrub: 0.6,
-        },
-      }
-    );
-
-    nodes.forEach((node) => {
+    const animations = gsap.context(() => {
       gsap.fromTo(
-        node,
-        { opacity: 0.3, y: 15 },
+        lineRef.current,
+        { scaleY: 0 },
         {
-          opacity: 1,
-          y: 0,
-          duration: 0.6,
-          ease: "power2.out",
+          scaleY: 1,
+          ease: "none",
           scrollTrigger: {
-            trigger: node,
-            start: "top 82%",
-            toggleActions: "play none none reverse",
+            trigger: containerRef.current,
+            start: "top 65%",
+            end: "bottom 85%",
+            scrub: 0.6,
           },
         }
       );
+
+      nodes.forEach((node) => {
+        gsap.fromTo(
+          node,
+          { opacity: 0.3, y: 15 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.6,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: node,
+              start: "top 82%",
+              toggleActions: "play none none reverse",
+            },
+          }
+        );
+      });
     });
 
-    return () => {
-      ScrollTrigger.getAll().forEach((t) => {
-        if (t.trigger === containerRef.current) t.kill();
-      });
-    };
+    return () => animations.revert();
   }, []);
 
   return (

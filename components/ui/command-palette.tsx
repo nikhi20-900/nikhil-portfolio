@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { projects, featuredProjects, projectPath } from "@/lib/projects";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Terminal, ArrowRight, CornerDownLeft, X, Sparkles, FolderGit2, Compass, Mail } from "lucide-react";
+import { Search, Terminal, CornerDownLeft, X, Sparkles, FolderGit2, Compass, Mail } from "lucide-react";
 import { useLenis } from "@/components/ui/smooth-scroll";
 import { GithubIcon } from "@/components/ui/icons";
 
@@ -29,35 +31,42 @@ export function CommandPalette() {
   const [terminalInput, setTerminalInput] = useState("");
 
   const { scrollTo } = useLenis();
+  const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const termEndRef = useRef<HTMLDivElement>(null);
 
-  // Global ⌘K / Ctrl+K listener
+  const closePalette = useCallback(() => {
+    setIsOpen(false);
+    setQuery("");
+    setSelectedIndex(0);
+  }, []);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
         if (document.querySelector("dialog:modal")) return;
-        setIsOpen((prev) => !prev);
+        if (isOpen) closePalette();
+        else setIsOpen(true);
       }
-      if (e.key === "Escape" && isOpen) {
-        setIsOpen(false);
-      }
+      if (e.key === "Escape" && isOpen) closePalette();
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen]);
+  }, [closePalette, isOpen]);
 
   useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 50);
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "auto";
-      setQuery("");
-      setSelectedIndex(0);
-    }
+    if (!isOpen) return;
+
+    const timer = window.setTimeout(() => inputRef.current?.focus(), 50);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      window.clearTimeout(timer);
+      document.body.style.overflow = previousOverflow;
+    };
   }, [isOpen]);
 
   const COMMANDS: CommandItem[] = [
@@ -68,7 +77,7 @@ export function CommandPalette() {
       subtitle: "System landing & telemetry",
       icon: Compass,
       action: () => {
-        setIsOpen(false);
+        closePalette();
         scrollTo("#hero");
       },
     },
@@ -76,10 +85,10 @@ export function CommandPalette() {
       id: "nav-work",
       category: "NAVIGATE",
       title: "01 // SELECTED WORK",
-      subtitle: "4 proven engineering builds & verification dossiers",
+      subtitle: "Browse engineering case studies",
       icon: FolderGit2,
       action: () => {
-        setIsOpen(false);
+        closePalette();
         scrollTo("#selected-work");
       },
     },
@@ -90,7 +99,7 @@ export function CommandPalette() {
       subtitle: "AI systems, ROS 2 robotics, full-stack, infrastructure",
       icon: Compass,
       action: () => {
-        setIsOpen(false);
+        closePalette();
         scrollTo("#capabilities");
       },
     },
@@ -101,7 +110,7 @@ export function CommandPalette() {
       subtitle: "First principles, DSU BCA foundation, engineering values",
       icon: Compass,
       action: () => {
-        setIsOpen(false);
+        closePalette();
         scrollTo("#about");
       },
     },
@@ -112,7 +121,7 @@ export function CommandPalette() {
       subtitle: "Hackathons, academics, and system milestones",
       icon: Compass,
       action: () => {
-        setIsOpen(false);
+        closePalette();
         scrollTo("#experience");
       },
     },
@@ -123,52 +132,29 @@ export function CommandPalette() {
       subtitle: "Direct email & live Bangalore IST clock",
       icon: Mail,
       action: () => {
-        setIsOpen(false);
+        closePalette();
         scrollTo("#contact");
       },
     },
-    {
-      id: "proj-fraud",
+    ...projects.map((project): CommandItem => ({
+      id: project.slug,
       category: "PROJECTS",
-      title: "Fraud Investigation Agent",
-      subtitle: "TigerGraph GSQL + LangGraph autonomous loop [BUILT]",
+      title: project.title,
+      subtitle: project.category,
       icon: FolderGit2,
       action: () => {
-        setIsOpen(false);
-        scrollTo("#selected-work");
+        closePalette();
+        router.push(projectPath(project.slug));
       },
-    },
+    })),
     {
-      id: "proj-navigen",
-      category: "PROJECTS",
-      title: "NAVIGEN Autonomous UGV",
-      subtitle: "ROS 2 + Nav2 + OpenCV for SIH 2025 [BUILT]",
+      id: "act-resume",
+      category: "ACTIONS",
+      title: "View résumé",
       icon: FolderGit2,
       action: () => {
-        setIsOpen(false);
-        scrollTo("#selected-work");
-      },
-    },
-    {
-      id: "proj-schemesaathi",
-      category: "PROJECTS",
-      title: "SchemeSaathi",
-      subtitle: "AI civic scheme eligibility & rules engine [BUILDING]",
-      icon: FolderGit2,
-      action: () => {
-        setIsOpen(false);
-        scrollTo("#selected-work");
-      },
-    },
-    {
-      id: "proj-lpg",
-      category: "PROJECTS",
-      title: "LPG Gas Leakage Dashboard",
-      subtitle: "MQ-6 physical sensor & Firebase IoT telemetry [BUILT]",
-      icon: FolderGit2,
-      action: () => {
-        setIsOpen(false);
-        scrollTo("#selected-work");
+        closePalette();
+        router.push("/resume");
       },
     },
     {
@@ -179,7 +165,7 @@ export function CommandPalette() {
       icon: Mail,
       action: () => {
         navigator.clipboard.writeText("nikhil142004@gmail.com");
-        setIsOpen(false);
+        closePalette();
       },
     },
     {
@@ -190,7 +176,7 @@ export function CommandPalette() {
       icon: GithubIcon,
       action: () => {
         window.open("https://github.com/nikhi20-900", "_blank");
-        setIsOpen(false);
+        closePalette();
       },
     },
     {
@@ -250,7 +236,7 @@ export function CommandPalette() {
         break;
       case "projects":
         output =
-          "1. Fraud Investigation Agent (TigerGraph + LangGraph) [BUILT]\n2. NAVIGEN (ROS 2 Autonomous UGV) [BUILT]\n3. SchemeSaathi (AI Civic Scheme Navigator) [BUILDING]\n4. LPG Gas Leakage Dashboard (MQ-6 + Firebase) [BUILT]";
+          featuredProjects.map((project, index) => `${index + 1}. ${project.title} · ${project.category}`).join("\n");
         break;
       case "stack":
         output =
@@ -286,7 +272,7 @@ export function CommandPalette() {
         {isOpen && (
           <div
             className="fixed inset-0 z-50 flex items-start justify-center pt-20 sm:pt-28 p-4 bg-black/85 backdrop-blur-xl"
-            onClick={() => setIsOpen(false)}
+            onClick={closePalette}
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: -10 }}
