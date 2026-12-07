@@ -1,5 +1,8 @@
 # Nikhil Chhetri — 3D Interactive Portfolio (Awwwards-Level Architecture)
 
+> **At a glance:** An interactive portfolio built with Next.js, TypeScript, React Three Fiber and GSAP to present selected work. [Visit the website](https://nikhil-portfolio-rose.vercel.app) · [Run locally](#-running-locally) · [Project data](lib/projects.ts)
+
+
 > 🌐 **Live Website**: [https://nikhil-portfolio-rose.vercel.app](https://nikhil-portfolio-rose.vercel.app)
 
 An editorial, scroll-driven, 3D personal website built with Next.js App Router, React Three Fiber, GSAP ScrollTrigger, Lenis smooth scrolling, and Tailwind CSS.
