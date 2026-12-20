@@ -3,7 +3,7 @@ import { projects, projectPath } from "@/lib/projects";
 import { siteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return ["/", "/lab", "/resume", ...projects.map(({ slug }) => projectPath(slug))].map((path) => ({
+  return ["/", "/lab", "/recruiter", "/resume", ...projects.map(({ slug }) => projectPath(slug))].map((path) => ({
     url: new URL(path, siteUrl).href,
   }));
 }

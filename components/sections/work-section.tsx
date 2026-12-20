@@ -77,6 +77,7 @@ export function WorkSection() {
                       <Link href={projectPath(project.slug)} className={actionClass + " text-[#f97316]"} aria-label={`Read case study for ${project.title}`}>
                         Case study <ArrowUpRight className="size-4" aria-hidden="true" />
                       </Link>
+                      <Link className={actionClass} aria-label={`Try demo for ${project.title}`} href={`/lab?project=${project.slug}`}>Try demo ↗</Link>
                       {project.source && (
                         <a href={project.source} className={actionClass} aria-label={`View source for ${project.title} on GitHub`}>
                           <GithubIcon className="size-4" aria-hidden="true" /> Source

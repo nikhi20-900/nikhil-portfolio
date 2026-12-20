@@ -1,3 +1,4 @@
+import { profile,siteUrl } from "@/lib/site";
 import type { Metadata } from "next";
 
 import { SmoothScrollProvider } from "@/components/ui/smooth-scroll";
@@ -17,6 +18,7 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 export default function Home() {
   return (
     <SmoothScrollProvider>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@type":"Person","@id":siteUrl+"/#nikhil",name:profile.name,url:siteUrl,jobTitle:"AI Engineer Intern",worksFor:{"@type":"Organization",name:"Imaginext Innovations Private Limited"},sameAs:[profile.github,profile.linkedin],knowsAbout:["Applied AI","Robotics","Full-stack development"]})}}/>
       {/* Persistent Custom Cursor */}
       <CustomCursor />
 

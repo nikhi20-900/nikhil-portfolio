@@ -1,0 +1,391 @@
+"use client";
+import { useState } from "react";
+import {
+  ArrowUp,
+  ArrowDown,
+  ArrowRight,
+  ArrowLeft,
+  RotateCcw,
+} from "lucide-react";
+import type { SceneName } from "./three/models";
+
+function Investigation() {
+  const [opened, setOpened] = useState<number[]>([]);
+  const [verdict, decide] = useState("");
+  const evidence = [
+    [
+      "Device",
+      "Four accounts share DEV-ROOT-EMU-77, a rooted Android emulator.",
+    ],
+    [
+      "Transfers",
+      "$2,450 + $2,100 + $1,950 left the account within eight minutes.",
+    ],
+    [
+      "Recipient",
+      "All three transfers went to the same crypto merchant. Total exposure is $6,500.",
+    ],
+  ];
+  return (
+    <>
+      <p className="demo-kicker">Synthetic case · CASE-1001</p>
+      <h3>Would you escalate this alert?</h3>
+      <p>Trace the evidence for ACC-RING-001, then make a decision.</p>
+      <div className="evidence">
+        {evidence.map(([title, detail], i) => (
+          <div key={title}>
+            <button
+              aria-expanded={opened.includes(i)}
+              onClick={() =>
+                setOpened(
+                  opened.includes(i)
+                    ? opened.filter((n) => n !== i)
+                    : [...opened, i],
+                )
+              }
+            >
+              <span>
+                0{i + 1} &nbsp; {title}
+              </span>
+              <span>{opened.includes(i) ? "−" : "+"}</span>
+            </button>
+            {opened.includes(i) && <p>{detail}</p>}
+          </div>
+        ))}
+      </div>
+      <div className="demo-actions">
+        {["Escalate for review", "Close alert"].map((v) => (
+          <button
+            key={v}
+            aria-pressed={verdict === v}
+            onClick={() => decide(v)}
+          >
+            {v}
+          </button>
+        ))}
+      </div>
+      <p className="result" role="status">
+        {verdict
+          ? (verdict.startsWith("Escalate")
+              ? "Agreed. "
+              : "Reconsider closing. ") +
+            "The shared emulator and rapid transfers to one merchant warrant a human review. The pattern alone does not establish fraud."
+          : `${opened.length} of 3 evidence panels open`}
+      </p>
+      <a href="https://github.com/nikhi20-900/fraud-investigation-agent/blob/main/demo/sample_cases/case_device_ring.md">
+        View the original case ↗
+      </a>
+    </>
+  );
+}
+
+function UrlReplay() {
+  const [www, setWww] = useState(true),
+    [slash, setSlash] = useState(false);
+  const url =
+    "https://" + (www ? "www." : "") + "stanford.edu" + (slash ? "/" : "");
+  // Recorded Random Forest outputs from experiments/reports/url_perturbation_results.csv.
+  const score = www && !slash ? 0.002062368976771498 : 1;
+  return (
+    <>
+      <p className="demo-kicker">Recorded predictions · Random Forest</p>
+      <h3>Can a slash change a prediction?</h3>
+      <p>
+        Compare four recorded results for one legitimate university domain. No
+        URL is visited.
+      </p>
+      <code className="block my-5 break-all">{url}</code>
+      <div className="demo-actions">
+        <button aria-pressed={www} onClick={() => setWww(!www)}>
+          www prefix
+        </button>
+        <button aria-pressed={slash} onClick={() => setSlash(!slash)}>
+          Trailing slash
+        </button>
+      </div>
+      <div role="status" className="result">
+        <strong>{(score * 100).toFixed(2)}% phishing score</strong>
+        <div className="my-3 h-2 rounded-full bg-slate-700">
+          <div
+            className="h-full rounded-full bg-orange-400"
+            style={{ width: score * 100 + "%" }}
+          />
+        </div>
+        {score > 0.5
+          ? "False positive. The classifier flags a legitimate domain."
+          : "The model labels this spelling legitimate. Try adding a trailing slash."}
+      </div>
+      <p>
+        This exposes a limitation of string-based classification. These outputs
+        cannot tell you whether a page is safe.
+      </p>
+      <a href="https://github.com/nikhi20-900/phishing-url-detection/blob/main/experiments/reports/url_perturbation_results.csv">
+        Inspect the experiment ↗
+      </a>
+    </>
+  );
+}
+const sample =
+  "Decision: Allow SMS codes for contractors.\nAction: Maya will review the exception by Friday.\nDecision: Keep hardware keys for administrators.";
+function Meeting() {
+  const [notes, write] = useState(sample);
+  const [records, show] = useState<string[] | null>(null);
+  const [approved, approve] = useState(false);
+  const conflicts = records?.some(
+    (line) =>
+      /^decision:/i.test(line) &&
+      /\b(allow|enable|restore|permit)\b.*\bsms\b/i.test(line),
+  );
+  return (
+    <>
+      <p className="demo-kicker">Local rule-based example</p>
+      <h3>Turn notes into a review queue</h3>
+      <p>
+        Earlier decision #06 requires hardware keys. Edit the sample using one
+        “Decision:” or “Action:” per line. The full app uses Gemini. This
+        example uses simple text rules.
+      </p>
+      <textarea
+        aria-label="Meeting notes"
+        value={notes}
+        maxLength={1800}
+        rows={6}
+        onChange={(e) => {
+          write(e.target.value);
+          show(null);
+          approve(false);
+        }}
+      />
+      <div className="demo-actions">
+        <button
+          onClick={() => {
+            show([
+              ...new Set(
+                notes
+                  .split(/\n/)
+                  .map((s) => s.trim())
+                  .filter((s) => /^(decision|action):\s*\S/i.test(s)),
+              ),
+            ]);
+            approve(false);
+          }}
+        >
+          Extract notes
+        </button>
+        <button
+          onClick={() => {
+            write(sample);
+            show(null);
+            approve(false);
+          }}
+        >
+          Reset
+        </button>
+      </div>
+      {records && (
+        <div className="result" role="status">
+          {!records.length ? (
+            "Start each line with Decision: or Action:"
+          ) : (
+            <>
+              {records.map((line) => (
+                <p key={line}>{line}</p>
+              ))}
+              {conflicts && (
+                <p>
+                  <strong>Conflict with #06</strong> · SMS would relax the
+                  hardware key requirement.
+                </p>
+              )}
+              {approved ? (
+                <p>Review recorded locally. No tasks were sent.</p>
+              ) : (
+                <button onClick={() => approve(true)}>
+                  {conflicts ? "Flag for follow-up" : "Confirm review"}
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+const moves = [
+  ["ArrowUp", 0, -1, ArrowUp],
+  ["ArrowLeft", -1, 0, ArrowLeft],
+  ["ArrowDown", 0, 1, ArrowDown],
+  ["ArrowRight", 1, 0, ArrowRight],
+] as const;
+const rocks = [
+  10, 11, 12, 14, 19, 23, 28, 30, 31, 32, 34, 39, 43, 46, 47, 48, 50, 51, 52,
+];
+function Drive() {
+  const [position, set] = useState(54),
+    [steps, count] = useState(0),
+    [note, say] = useState("Reach the orange beacon.");
+  function move(key: string) {
+    const direction = moves.find(([k]) => k === key);
+    if (!direction || position === 8) return;
+    const x = (position % 9) + direction[1],
+      y = Math.floor(position / 9) + direction[2],
+      next = y * 9 + x;
+    if (x < 0 || x > 8 || y < 0 || y > 6 || rocks.includes(next)) {
+      say("Obstacle detected. Choose another direction.");
+      return;
+    }
+    set(next);
+    count(steps + 1);
+    say(next === 8 ? "Beacon reached!" : "Path clear.");
+  }
+  return (
+    <>
+      <p className="demo-kicker">Manual navigation · Simulated terrain</p>
+      <h3>Drive to the beacon</h3>
+      <p>
+        Focus the map and use arrow keys, or tap the controls. Avoid the rocks.
+      </p>
+      <div
+        className="terrain"
+        tabIndex={0}
+        role="group"
+        aria-label="Rover map. Use arrow keys to drive."
+        onKeyDown={(e) => {
+          if (moves.some(([k]) => k === e.key)) {
+            e.preventDefault();
+            move(e.key);
+          }
+        }}
+      >
+        {Array.from({ length: 63 }, (_, i) => (
+          <span
+            key={i}
+            className={
+              position === i
+                ? "rover"
+                : rocks.includes(i)
+                  ? "rock"
+                  : i === 8
+                    ? "goal"
+                    : ""
+            }
+          >
+            {position === i ? "▣" : i === 8 ? "◎" : ""}
+          </span>
+        ))}
+      </div>
+      <div className="demo-actions">
+        {moves.map(([key, , , Icon]) => (
+          <button
+            aria-label={"Drive " + key.slice(5).toLowerCase()}
+            key={key}
+            onClick={() => move(key)}
+          >
+            <Icon size={18} />
+          </button>
+        ))}
+        <button
+          aria-label="Reset rover"
+          onClick={() => {
+            set(54);
+            count(0);
+            say("Reach the orange beacon.");
+          }}
+        >
+          <RotateCcw size={18} />
+        </button>
+      </div>
+      <p role="status">
+        {note} · {steps} moves · Row {Math.floor(position / 9) + 1}, column{" "}
+        {(position % 9) + 1}
+      </p>
+    </>
+  );
+}
+
+function Scale({
+  traffic,
+  change,
+}: {
+  traffic: number;
+  change: (n: number) => void;
+}) {
+  const replicas = Math.max(1, Math.min(5, Math.ceil(traffic / 100)));
+  return (
+    <>
+      <p className="demo-kicker">Capacity simulation · 1–5 replicas</p>
+      <h3>Handle the lunch rush</h3>
+      <label>
+        Traffic · {traffic} requests/sec
+        <input
+          className="w-full my-5 accent-orange-400"
+          aria-label="Traffic"
+          type="range"
+          min="0"
+          max="700"
+          step="10"
+          value={traffic}
+          onChange={(e) => change(+e.target.value)}
+        />
+      </label>
+      <div className="demo-actions">
+        {[60, 350, 650].map((n, i) => (
+          <button
+            key={n}
+            aria-pressed={n === traffic}
+            onClick={() => change(n)}
+          >
+            {["Quiet", "Lunch rush", "Overload"][i]}
+          </button>
+        ))}
+      </div>
+      <div className="result" role="status">
+        <strong>
+          {replicas} active {replicas === 1 ? "replica" : "replicas"}
+        </strong>
+        <div className="my-3 flex gap-2">
+          {Array.from({ length: 5 }, (_, i) => (
+            <span
+              key={i}
+              className={
+                "h-7 flex-1 rounded-sm " +
+                (i < replicas ? "bg-cyan-500" : "bg-slate-700")
+              }
+            />
+          ))}
+        </div>
+        {traffic > 500
+          ? `${traffic - 500} requests/sec above capacity`
+          : `${replicas * 100 - traffic} requests/sec spare capacity`}
+      </div>
+      <p>
+        This simplified model assumes 100 requests/sec per replica and immediate
+        scaling. The real Kubernetes lab uses CPU metrics and scaled from one
+        replica to five in a k6 test.
+      </p>
+    </>
+  );
+}
+export function Demo({
+  name,
+  traffic,
+  change,
+}: {
+  name: SceneName;
+  traffic: number;
+  change: (n: number) => void;
+}) {
+  switch (name) {
+    case "navigen":
+      return <Drive />;
+    case "fraud-investigation-agent":
+      return <Investigation />;
+    case "meeting-mind":
+      return <Meeting />;
+    case "phishing-url-detection":
+      return <UrlReplay />;
+    case "scaling-lunch-rush":
+      return <Scale traffic={traffic} change={change} />;
+  }
+}

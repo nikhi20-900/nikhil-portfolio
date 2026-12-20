@@ -109,3 +109,38 @@ test("the current AI engineering internship appears on the timeline and résumé
     await expect(area).toContainText("Dec 2026 – Present");
   }
 });
+
+test("recruiter view and interactive demos work on a phone without WebGL", async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/");
+  await page.getByRole("link",{name:"Recruiter view"}).click();
+  await expect(page.locator("article")).toHaveCount(3);
+  await page.getByRole("link",{name:/Try demo/}).first().click();
+  const button=(name:string)=>page.getByRole("button",{name,exact:true});
+  await page.getByRole("button",{name:/Device/}).click();
+  await expect(page.getByText(/Four accounts share/)).toBeVisible();
+  await button("Escalate for review").click();
+  await expect(page.getByText(/warrant a human review/)).toBeVisible();
+  await button("Phishing URL Detection").click();
+  await expect(page.getByText("0.21% phishing score")).toBeVisible();
+  await button("Trailing slash").click();
+  await expect(page.getByText("100.00% phishing score")).toBeVisible();
+  await button("MeetingMind").click();
+  await button("Extract notes").click();
+  await expect(page.getByText("Conflict with #06")).toBeVisible();
+  await button("Flag for follow-up").click();
+  await expect(page.getByText(/Review recorded locally/)).toBeVisible();
+  await button("Scaling Lunch Rush").click();
+  await button("Overload").click();
+  await expect(page.getByText(/150 requests\/sec above capacity/)).toBeVisible();
+  await button("NAVIGEN").click();
+  const map=page.getByRole("group",{name:/Rover map/});
+  await map.press("ArrowLeft");
+  await expect(page.getByText(/Obstacle detected/)).toBeVisible();
+  for(let i=0;i<6;i++)await map.press("ArrowUp");
+  for(let i=0;i<8;i++)await map.press("ArrowRight");
+  await expect(page.getByText(/Beacon reached/)).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.reload();
+  await expect(page.getByRole("heading",{name:"NAVIGEN"})).toBeVisible();
+});

@@ -15,20 +15,68 @@ const descriptions = {
 export function Viewer({
   name,
   hero = false,
+  replicas,
 }: {
   name: SceneName;
   hero?: boolean;
+  replicas?: number;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const instance = useRef<ReturnType<typeof mount> | null>(null);
   const options = useRef({
     course: false,
+    exploded: false,
     wire: false,
     paused: false,
     angle: 0,
     load: 5,
     reduced: false,
   });
+  const frame = useRef<HTMLDivElement>(null);
+  const [expanded, expand] = useState(false);
+  const [exploded, explode] = useState(false);
+  useEffect(() => {
+    if (replicas !== undefined) {
+      options.current.load = replicas;
+      instance.current?.refresh();
+    }
+  }, [replicas]);
+  useEffect(() => {
+    if (!expanded) return;
+    const el = frame.current!;
+    if (el.showPopover) {
+      el.setAttribute("popover", "manual");
+      el.showPopover();
+    }
+    const exit = (e: KeyboardEvent) => {
+      if (e.key === "Escape") expand(false);
+      if (e.key === "Tab") {
+        const controls = el.querySelectorAll<HTMLElement>("button,input");
+        const first = controls[0],
+          last = controls[controls.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        }
+        if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    el.querySelector("button")?.focus({ preventScroll: true });
+    document.addEventListener("keydown", exit);
+    return () => {
+      document.removeEventListener("keydown", exit);
+      if (el.hasAttribute("popover")) {
+        el.hidePopover();
+        el.removeAttribute("popover");
+      }
+      el.querySelector<HTMLElement>("[data-expand]")?.focus({
+        preventScroll: true,
+      });
+    };
+  }, [expanded]);
   const [reduced, setReduced] = useState(false);
   const [ready, setReady] = useState(false);
   const [fallback, setFallback] = useState(false);
@@ -90,7 +138,13 @@ export function Viewer({
     instance.current?.refresh();
   }
   return (
-    <div className={hero ? "model hero-model" : "model"}>
+    <div
+      ref={frame}
+      className={
+        (hero ? "model hero-model" : "model") +
+        (expanded ? " model-expanded" : "")
+      }
+    >
       <div className="model-stage" role="img" aria-label={descriptions[name]}>
         <div className="model-floor" />
         <div
@@ -126,6 +180,23 @@ export function Viewer({
             >
               <Box size={16} /> Wireframe
             </button>
+            {name === "navigen" && (
+              <button
+                aria-pressed={exploded}
+                onClick={() => {
+                  options.current.exploded = !exploded;
+                  explode(!exploded);
+                  setCourse(false);
+                  options.current.course = false;
+                  instance.current?.refresh();
+                }}
+              >
+                {exploded ? "Assemble" : "Explode"}
+              </button>
+            )}
+            <button data-expand onClick={() => expand(!expanded)}>
+              {expanded ? "Exit fullscreen" : "Fullscreen"}
+            </button>
             {!reduced && (
               <button
                 aria-label={paused ? "Play motion" : "Pause motion"}
@@ -152,6 +223,8 @@ export function Viewer({
           <button
             aria-pressed={course}
             onClick={() => {
+              options.current.exploded = false;
+              explode(false);
               options.current.course = !course;
               setCourse(!course);
               instance.current?.refresh();
@@ -161,7 +234,12 @@ export function Viewer({
           </button>
         </div>
       )}
-      {ready && name === "scaling-lunch-rush" && (
+      {exploded && ready && (
+        <p className="text-center text-xs pb-3">
+          Camera mast · Control board · Suspension · Wheel hubs
+        </p>
+      )}
+      {ready && replicas === undefined && name === "scaling-lunch-rush" && (
         <label className="flex flex-wrap items-center justify-center gap-3 pb-4 text-xs">
           Simulated replicas
           <input

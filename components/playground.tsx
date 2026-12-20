@@ -4,35 +4,56 @@ import Link from "next/link";
 import { featuredProjects, projectPath } from "@/lib/projects";
 import { Viewer } from "./three/viewer";
 import type { SceneName } from "./three/models";
+import { Demo } from "./demos";
 
-export function Playground() {
-  const [project, select] = useState(featuredProjects[0]);
+export function Playground({ initial }: { initial?: string }) {
+  const [project, select] = useState(
+    featuredProjects.find((p) => p.slug === initial) ?? featuredProjects[0],
+  );
+  const [traffic, change] = useState(60);
+  const name = project.slug as SceneName;
   return (
-    <div className="grid items-start gap-8 md:grid-cols-[2fr_3fr]">
-      <div>
-        <div className="gallery flex flex-wrap gap-2">
-          {featuredProjects.map((p) => (
-            <button
-              key={p.slug}
-              aria-pressed={project === p}
-              onClick={() => select(p)}
-            >
-              {p.title}
-            </button>
-          ))}
-        </div>
-        <h2 className="mt-8 text-2xl font-bold">{project.title}</h2>
-        <p className="my-4 leading-relaxed text-[#c6c6c0]">
-          {project.decision}
-        </p>
-        <Link
-          className="text-orange-300 underline underline-offset-4"
-          href={projectPath(project.slug)}
-        >
-          Read the case study ↗
-        </Link>
+    <>
+      <div className="gallery flex flex-wrap gap-2 mb-7">
+        {featuredProjects.map((p) => (
+          <button
+            key={p.slug}
+            aria-pressed={project === p}
+            onClick={() => {
+              select(p);
+              window.history.replaceState(null, "", "/lab?project=" + p.slug);
+            }}
+          >
+            {p.title}
+          </button>
+        ))}
       </div>
-      <Viewer key={project.slug} name={project.slug as SceneName} />
-    </div>
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_1fr]">
+        <div className="demo-panel min-w-0">
+          <h2 className="font-bold text-xl">{project.title}</h2>
+          <Demo key={name} name={name} traffic={traffic} change={change} />
+        </div>
+        <div className="min-w-0">
+          <Viewer
+            key={name}
+            name={name}
+            replicas={
+              name === "scaling-lunch-rush"
+                ? Math.max(1, Math.min(5, Math.ceil(traffic / 100)))
+                : undefined
+            }
+          />
+          <p className="my-4 leading-relaxed text-[#c6c6c0]">
+            {project.decision}
+          </p>
+          <Link
+            className="text-orange-300 underline underline-offset-4"
+            href={projectPath(name)}
+          >
+            Read the case study ↗
+          </Link>
+        </div>
+      </div>
+    </>
   );
 }
