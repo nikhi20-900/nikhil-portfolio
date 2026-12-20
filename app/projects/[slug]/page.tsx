@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { ProjectDetails, ProjectScreenshot } from "@/components/project-details";
 import { findProject, projects, projectPath } from "@/lib/projects";
-import { profile } from "@/lib/site";
+import { profile, siteUrl } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -47,6 +47,7 @@ export default async function ProjectPage({ params }: Props) {
           <ArrowLeft className="size-4" aria-hidden="true" /> Selected work
         </Link>
       </nav>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@type":"CreativeWork",name:project.title,url:siteUrl+projectPath(project.slug),description:project.summary,keywords:project.stack,author:{"@type":"Person","@id":siteUrl+"/#nikhil",name:profile.name},image:siteUrl+"/share/"+project.slug})}}/>
       <article>
         <header className="mb-10 mt-10">
           <p className="text-sm font-semibold text-[#f97316]">{project.category} · {project.status}</p>
@@ -72,6 +73,7 @@ export default async function ProjectPage({ params }: Props) {
             </div>
           )}
         </header>
+        {project.featured && <Link href={`/lab?project=${project.slug}`} className="mb-6 inline-flex rounded-full bg-orange-300 px-5 py-3 font-bold text-black">Try interactive demo →</Link>}
         <div className="grid gap-8">
           <ProjectScreenshot project={project} sizes="(min-width: 1024px) 960px, 90vw" />
           <ProjectDetails project={project} />

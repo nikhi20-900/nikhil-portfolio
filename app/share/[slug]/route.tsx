@@ -18,8 +18,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
     return new Response("Not found", { status: 404 });
   }
 
-  const screenshot = slug === "fraud-investigation-agent"
-    ? (await sharp(join(process.cwd(), "public/projects/fraud-dashboard.webp")).resize(525).png().toBuffer()).toString("base64")
+  const art = slug === "portfolio" ? "navigen" : slug === "fraud-investigation-agent" ? "fraud-dashboard" : project?.featured ? slug : null;
+  const screenshot = art
+    ? (await sharp(join(process.cwd(), `public/projects/${art}.webp`)).resize(525).png().toBuffer()).toString("base64")
     : null;
 
   return new ImageResponse(
@@ -31,14 +32,14 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
             {project?.title ?? profile.name}
           </div>
           <div style={{ color: "#a6a69f", fontSize: screenshot ? 23 : 29, lineHeight: 1.4, marginTop: 24 }}>
-            {project?.evidence ?? "Applied AI, full-stack development, and cloud infrastructure"}
+            {project?.evidence ?? "AI Engineer intern at Imaginext Innovations · Full-stack development and robotics"}
           </div>
           {project && <div style={{ color: "#84a98c", fontSize: 24, marginTop: 36 }}>{profile.name}</div>}
         </div>
         {screenshot && (
           <div style={{ display: "flex", alignItems: "center", width: 525 }}>
             {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse renders its own image elements. */}
-            <img alt="" src={`data:image/png;base64,${screenshot}`} width={525} height={328} style={{ borderRadius: 16 }} />
+            <img alt="" src={`data:image/png;base64,${screenshot}`} width={525} height={art==="fraud-dashboard"?328:398} style={{ borderRadius: 16 }} />
           </div>
         )}
       </div>

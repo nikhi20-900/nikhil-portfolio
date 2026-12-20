@@ -18,6 +18,7 @@ export function makeModel(name: SceneName) {
   const materials = new Map<number, T.MeshPhongMaterial>();
   const moving: T.Group[] = [];
   const blocks: T.Group[] = [];
+  const board = new T.Group();
   const scanner = new T.Group();
   root.add(scanner);
   function part(
@@ -41,6 +42,10 @@ export function makeModel(name: SceneName) {
         }),
       );
     const mesh = new T.Mesh(shape, materials.get(color)!);
+    if (name === "navigen") {
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+    }
     mesh.position.set(...pos);
     parent.add(mesh);
     return mesh;
@@ -64,6 +69,17 @@ export function makeModel(name: SceneName) {
     parent.add(new T.Line(path, new T.LineBasicMaterial({ color })));
   }
   if (name === "navigen") {
+    root.add(board);
+    box([1.13, 0.06, 1.46], 0x176458, [0, 0, 0], board);
+    box([0.49, 0.1, 0.44], rubber, [0, 0.08, 0], board);
+    for (const side of [-1, 1])
+      for (let i = 0; i < 10; i++)
+        box(
+          [0.07, 0.13, 0.045],
+          0xfbb844,
+          [side * 0.47, 0.11, i * 0.117 - 0.53],
+          board,
+        );
     // Forward is +Z. Wheel axles run across X, with the camera above the deck.
     box([1.72, 0.55, 2.85], rubber, [0, -0.17, 0]);
     box([1.96, 0.12, 3.06], orange, [0, 0.12, 0]);
@@ -78,6 +94,24 @@ export function makeModel(name: SceneName) {
       box([0.42, 0.16, 0.07], rubber, [side * 0.62, 0.25, 1.54]);
       box([0.31, 0.065, 0.08], cyan, [side * 0.62, 0.26, 1.55]);
       for (const z of [-1.02, 1.02]) {
+        cylinder(0.095, 0.95, aluminum, [side * 0.85, -0.43, z]).rotation.z =
+          Math.PI / 2;
+        const spring = new T.CatmullRomCurve3(
+          Array.from(
+            { length: 65 },
+            (_, i) =>
+              new T.Vector3(
+                side * 0.81 + 0.093 * Math.cos(i * 0.69),
+                -0.44 + i * 0.009,
+                z + 0.093 * Math.sin(i * 0.69),
+              ),
+          ),
+        );
+        part(
+          new T.TubeGeometry(spring, 72, 0.022, 6, false),
+          orange,
+          [0, 0, 0],
+        );
         const wheel = new T.Group();
         wheel.position.set(side * 1.14, -0.43, z);
         root.add(wheel);
@@ -119,6 +153,26 @@ export function makeModel(name: SceneName) {
     cylinder(0.23, 0.13, rubber, [0, 0.78, 0.42]);
     cylinder(0.093, 0.78, aluminum, [0, 1.11, 0.42]);
     cylinder(0.14, 0.14, orange, [0, 1.28, 0.42]);
+    const fan = new T.BufferGeometry();
+    fan.setAttribute(
+      "position",
+      new T.Float32BufferAttribute(
+        [0, 0, 0.23, -0.94, -1.93, 2.12, 0.94, -1.93, 2.12],
+        3,
+      ),
+    );
+    scanner.add(
+      new T.Mesh(
+        fan,
+        new T.MeshBasicMaterial({
+          color: cyan,
+          transparent: true,
+          opacity: 0.085,
+          side: T.DoubleSide,
+          depthWrite: false,
+        }),
+      ),
+    );
     scanner.position.set(0, 1.53, 0.42);
     box([1.04, 0.37, 0.4], graphite, [0, 0, 0], scanner);
     box([1.06, 0.05, 0.42], orange, [0, 0.19, 0], scanner);
@@ -254,7 +308,15 @@ export function makeModel(name: SceneName) {
     });
   }
   update(0);
-  return { root, update };
+  function separate(active: boolean) {
+    board.visible = active;
+    board.position.y = 1.08;
+    scanner.position.y = active ? 2.25 : 1.53;
+    moving.forEach((w) => {
+      w.position.x = Math.sign(w.position.x) * (active ? 2.06 : 1.14);
+    });
+  }
+  return { root, update, separate };
 }
 
 export function studio(name: SceneName) {
@@ -268,21 +330,41 @@ export function studio(name: SceneName) {
   const model = makeModel(name);
   scene.add(model.root, key, rim, new T.AmbientLight(0xe7f1ff, 1.05));
   // A closed demonstration course, independent of the physical rover's telemetry.
+  const shadow = new T.Mesh(
+    new T.PlaneGeometry(7, 6),
+    new T.ShadowMaterial({ opacity: 0.46 }),
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = -1.35;
+  shadow.receiveShadow = true;
   const track = new T.Group();
   const mount = new T.Group();
   const route = (a: number) =>
     new T.Vector3(2.05 * Math.sin(a), 0, 1.36 * Math.cos(a));
   if (name === "navigen") {
+    key.castShadow = true;
+    key.shadow.mapSize.set(512, 512);
+    key.shadow.normalBias = 0.025;
+    scene.add(shadow);
+    const ground = new T.Mesh(
+      new T.CylinderGeometry(2.84, 2.9, 0.12, 56),
+      new T.MeshPhongMaterial({ color: 0x263441 }),
+    );
+    ground.scale.z = 0.73;
+    ground.position.y = -0.08;
+    ground.receiveShadow = true;
+    track.add(ground);
     const path = new T.BufferGeometry().setFromPoints(
       Array.from({ length: 96 }, (_, i) => route((2 * Math.PI * i) / 96)),
     );
     track.add(new T.LineLoop(path, new T.LineBasicMaterial({ color: cyan })));
     for (const x of [-0.75, 0.75]) {
       const obstacle = new T.Mesh(
-        new T.BoxGeometry(0.65, 0.65, 0.72),
-        new T.MeshPhongMaterial({ color: orange }),
+        new T.DodecahedronGeometry(0.48),
+        new T.MeshPhongMaterial({ color: 0x996f52, flatShading: true }),
       );
       obstacle.position.set(x, 0.325, 0);
+      obstacle.castShadow = true;
       track.add(obstacle);
     }
     scene.add(mount);
@@ -295,8 +377,13 @@ export function studio(name: SceneName) {
     load: number,
     wire: boolean,
     course: boolean,
+    exploded: boolean,
   ) {
     track.visible = course;
+    shadow.visible = !course;
+    if (name === "navigen") model.separate(exploded);
+    shadow.rotation.x = -Math.PI / 2 + 0.32;
+    shadow.position.z = 0.02;
     if (course) {
       mount.rotation.set(0.82, yaw, 0);
       const a = t * 0.58;
@@ -313,7 +400,7 @@ export function studio(name: SceneName) {
     } else {
       mount.rotation.set(0, 0, 0);
       if (name === "navigen") model.root.position.set(0, -0.24, 0);
-      model.root.scale.setScalar(1);
+      model.root.scale.setScalar(exploded ? 0.81 : 1);
       model.update(t, yaw, pitch, load, wire);
     }
   }

@@ -431,9 +431,203 @@ html[data-theme="light"] {
 [data-theme="light"] body > header {
   background: #f6f6f1ed;
 }
-[data-theme="light"] [class*="bg-[#0d1016]"] { background: #eef2f4; }
-[data-theme="light"] [class*="text-[#90d9ac]"] { color: #216448; }
+[data-theme="light"] [class*="bg-[#0d1016]"] {
+  background: #eef2f4;
+}
+[data-theme="light"] [class*="text-[#90d9ac]"] {
+  color: #216448;
+}
 @media (max-width: 359px) {
-  .monogram { display: none; }
-  #hero .model-tools button { padding-inline: 7px; }
+  .monogram {
+    display: none;
+  }
+  #hero .model-tools button {
+    padding-inline: 7px;
+  }
+}
+
+.demo-panel {
+  background: var(--surface-1);
+  border: 1px solid var(--surface-border);
+  padding: clamp(18px, 3vw, 32px);
+  border-radius: 18px;
+  line-height: 1.55;
+}
+.demo-panel h3 {
+  font-size: clamp(21px, 2.1vw, 29px);
+  letter-spacing: -0.035em;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 10px 0;
+}
+.demo-panel p,
+.brief section p {
+  color: var(--muted);
+  font-size: 15px;
+  margin-block: 8px;
+  overflow-wrap: anywhere;
+}
+.demo-panel .demo-kicker,
+.demo-kicker,
+.brief h2 {
+  font: 600 12px var(--font-geist-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffa364;
+}
+.demo-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.demo-panel button,
+.brief nav a:last-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  min-height: 44px;
+  background: #253140;
+  color: #f3f4f6;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 550;
+  border: 1px solid transparent;
+}
+.demo-panel button:hover {
+  border-color: #ffa364;
+}
+.demo-panel button[aria-pressed="true"],
+.demo-panel button[aria-expanded="true"],
+.brief nav a:last-child {
+  background: #ffad70;
+  color: #141b23;
+}
+.demo-panel .result {
+  padding: 16px;
+  border-left: 3px solid #ff903d;
+  background: #909fb214;
+  margin: 16px 0;
+  color: var(--foreground);
+  font-size: 15px;
+}
+.demo-panel textarea {
+  resize: vertical;
+  width: 100%;
+  margin-top: 12px;
+  background: var(--background);
+  border: 1px solid #75849369;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 16px;
+}
+.demo-panel a,
+.brief a {
+  color: #ffb27a;
+  text-underline-offset: 4px;
+  text-decoration: underline;
+}
+.brief section {
+  margin-top: 28px;
+  border-top: 1px solid #8591a844;
+  padding-top: 18px;
+}
+.brief h2 {
+  margin-bottom: 14px;
+}
+.evidence {
+  display: grid;
+  gap: 6px;
+  margin: 20px 0;
+}
+.evidence button {
+  width: 100%;
+  justify-content: space-between;
+}
+.evidence p {
+  padding: 3px 12px;
+}
+.terrain {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 3px;
+  margin: 16px 0;
+  background: #0c151f;
+  padding: 9px;
+  border-radius: 12px;
+}
+.terrain span {
+  aspect-ratio: 1;
+  border-radius: 5px;
+  background: #172736;
+  display: grid;
+  place-items: center;
+  font-size: clamp(14px, 1.7vw, 22px);
+}
+.terrain .rock {
+  background: linear-gradient(135deg, #a18e77, #564b46);
+  clip-path: polygon(8% 35%, 39% 8%, 81% 13%, 96% 70%, 68% 94%, 10% 79%);
+}
+.terrain .goal {
+  background: #f88627;
+  color: #141b23;
+}
+.terrain .rover {
+  background: #66e5ee;
+  color: #0c151f;
+}
+[data-theme="light"] :is(.demo-kicker, .brief h2, .brief a, .demo-panel a) {
+  color: #a13c05;
+}
+html:has(.model-expanded) {
+  overflow: hidden;
+}
+.model.model-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #0c121b;
+  color: white;
+  border-radius: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+}
+.model-expanded .model-stage {
+  width: min(97vw, 90dvh);
+  max-width: none;
+  flex: none;
+  margin: 0 auto;
+}
+.model-expanded .model-tools {
+  flex: none;
+}
+@media (max-width: 480px) {
+  .demo-actions button {
+    padding: 9px;
+  }
+  .demo-actions {
+    gap: 5px;
+  }
+  .demo-panel {
+    padding: 15px;
+  }
+}
+.model.model-expanded,
+.hero-model.model-expanded {
+  margin: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  background: #0c121b !important;
+  color: #fff !important;
+}
+.model-expanded .model-floor,
+.model-expanded .sensor-label,
+.model-expanded .motor-label {
+  display: none;
 }

@@ -24,24 +24,22 @@ export function HeroSection() {
               aria-hidden="true"
             />
             <span className="text-xs sm:text-sm font-mono tracking-widest text-[#c6c6c0] uppercase">
-              Open to select projects &amp; teams
+              Currently at Imaginext
             </span>
           </div>
 
           {/* Headline — deliberate line breaks, strong editorial weight */}
           <div className="mb-6 max-w-4xl text-balance">
             <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-[clamp(3.4rem,5vw,4.6rem)] font-black tracking-tight text-[#f5f4ef] leading-[1.05]">
-              I build AI systems and{" "}
-              <span className="hero-accent">autonomous robots.</span>
+              I build systems that{" "}
+              <span className="hero-accent">think, see and act.</span>
             </h1>
           </div>
 
           {/* Supporting paragraph — comfortable line length */}
           <div className="mb-6 sm:mb-10 max-w-2xl">
             <p className="text-base sm:text-lg md:text-xl text-[#c6c6c0] font-normal leading-relaxed">
-              I’m Nikhil Chhetri, a full-stack developer in Bangalore. I build
-              tools that help analysts trace fraud and software that helps
-              outdoor rovers avoid obstacles.
+              I’m Nikhil Chhetri, an AI Engineer intern at Imaginext Innovations. My projects range from full-stack fraud investigation tools to autonomous rovers.
             </p>
           </div>
 
@@ -81,6 +79,10 @@ export function HeroSection() {
               <Mail className="size-4" aria-hidden="true" />
               <span>Email</span>
             </a>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium">
+            <Link className="text-orange-300 hover:underline" href="/lab">Try interactive demos →</Link>
+            <Link className="underline underline-offset-4" href="/recruiter">Recruiter view</Link>
           </div>
         </div>
         <div>

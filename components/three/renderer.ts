@@ -6,6 +6,7 @@ export function mount(
   name: SceneName,
   options: {
     course: boolean;
+    exploded: boolean;
     wire: boolean;
     paused: boolean;
     angle: number;
@@ -18,6 +19,7 @@ export function mount(
     antialias: true,
     powerPreference: "low-power",
   });
+  renderer.shadowMap.enabled = name === "navigen" && host.clientWidth >= 440;
   const { scene, camera, update } = studio(name);
   const canvas = renderer.domElement;
   canvas.style.cssText =
@@ -44,6 +46,7 @@ export function mount(
       options.load,
       options.wire || (name === "navigen" && auto && t < 0.58),
       options.course,
+      options.exploded,
     );
     renderer.render(scene, camera);
   }

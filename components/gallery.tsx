@@ -10,7 +10,7 @@ export function Gallery({
   name: SceneName;
   children: ReactNode;
 }) {
-  const [model, setModel] = useState(true);
+  const [model, setModel] = useState(false);
   return (
     <div className="gallery">
       <div className="flex flex-wrap gap-2 mb-3">
