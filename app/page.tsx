@@ -52,11 +52,11 @@ export default function Home() {
         {/* 02. TECHNICAL CAPABILITIES */}
         <SkillsSection />
 
-        {/* 03. ABOUT & ENGINEERING PHILOSOPHY */}
-        <AboutSection />
-
-        {/* 04. EXPERIENCE & JOURNEY */}
+        {/* 03. EXPERIENCE & JOURNEY */}
         <ExperienceSection />
+
+        {/* 04. ABOUT */}
+        <AboutSection />
 
         {/* 05. CONTACT & QUIET FOOTER */}
         <ContactSection />

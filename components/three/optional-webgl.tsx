@@ -18,7 +18,7 @@ export function OptionalWebGL({ children }: { children: ReactNode }) {
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 767px)");
     let supported: boolean | undefined;
 
     function update() {

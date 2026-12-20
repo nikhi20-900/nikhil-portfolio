@@ -63,3 +63,21 @@ test("the hero links to a printable résumé with case studies", async ({ page }
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("navigation", { name: "Résumé actions" })).toBeHidden();
 });
+
+test("featured projects have visuals and the résumé downloads as a PDF", async ({ page, request }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const cards = page.locator("#selected-work article");
+  await expect(cards.locator("h3")).toHaveText([
+    "Fraud Investigation Agent", "NAVIGEN", "MeetingMind", "Phishing URL Detection", "Scaling Lunch Rush",
+  ]);
+  await expect(cards.locator("figure")).toHaveCount(5);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await page.goto("/resume");
+  const download = page.getByRole("link", { name: "Download résumé PDF" });
+  await expect(download).toHaveAttribute("download", "");
+  const pdf = await request.get((await download.getAttribute("href"))!);
+  expect(pdf.ok()).toBeTruthy();
+  expect(pdf.headers()["content-type"]).toContain("application/pdf");
+  expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+});

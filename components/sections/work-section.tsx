@@ -46,19 +46,19 @@ export function WorkSection() {
       <div className="mx-auto max-w-5xl">
         <header className="mb-10 border-b divider-subtle pb-6">
           <h2 className="text-3xl font-black tracking-tight sm:text-5xl md:text-6xl">Selected work</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#a6a69f] sm:text-base">
-            Case studies in applied AI, full-stack development, and cloud infrastructure.
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#bdbdb7] sm:text-base">
+            Case studies in applied AI, robotics, full-stack development, and cloud infrastructure.
           </p>
         </header>
 
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2">
           {featuredProjects.map((project, index) => (
             <SpotlightCard
               key={project.slug}
-              className={index === 0 ? "p-6 sm:p-8 md:col-span-full" : "p-6 sm:p-8 last:md:col-span-full last:lg:col-span-1"}
+              className={index === 0 ? "p-6 sm:p-8 md:col-span-full" : "p-6 sm:p-8"}
             >
               <article id={project.slug} className="scroll-mt-24">
-                <div className={index === 0 ? "grid items-center gap-6 md:grid-cols-2" : undefined}>
+                <div className={index === 0 ? "grid items-center gap-6 md:grid-cols-2" : "flex flex-col-reverse gap-6"}>
                   <div>
                     <p className="text-xs font-semibold text-[#f97316]">{project.category}</p>
                     <h3 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
@@ -67,10 +67,10 @@ export function WorkSection() {
                       </Link>
                     </h3>
                     <p className="mt-3 text-sm leading-relaxed text-[#f5f4ef]/90">{project.summary}</p>
-                    <p className="mt-4 border-l-2 border-[#84a98c] pl-3 text-sm leading-relaxed text-[#a6a69f]">
+                    <p className="mt-4 border-l-2 border-[#84a98c] pl-3 text-sm leading-relaxed text-[#bdbdb7]">
                       {project.evidence}
                     </p>
-                    <p className="mt-4 text-xs leading-relaxed text-[#a6a69f]">{project.stack.join(" · ")}</p>
+                    <p className="mt-4 text-xs leading-relaxed text-[#bdbdb7]">{project.stack.join(" · ")}</p>
                     <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs">
                       <Link href={projectPath(project.slug)} className={actionClass + " text-[#f97316]"} aria-label={`Read case study for ${project.title}`}>
                         Case study <ArrowUpRight className="size-4" aria-hidden="true" />
@@ -84,7 +84,7 @@ export function WorkSection() {
                         type="button"
                         aria-haspopup="dialog"
                         aria-label={`Open quick view for ${project.title}`}
-                        className={actionClass + " cursor-pointer text-[#a6a69f]"}
+                        className={actionClass + " cursor-pointer text-[#bdbdb7]"}
                         onClick={(event) => {
                           triggerRef.current = event.currentTarget;
                           setActiveProject(project);
@@ -109,7 +109,7 @@ export function WorkSection() {
                 <Link href={projectPath(project.slug)} className={actionClass}>
                   {project.title} <ArrowUpRight className="size-4 text-[#f97316]" aria-hidden="true" />
                 </Link>
-                <p className="mt-1 text-sm leading-relaxed text-[#a6a69f]">{project.evidence}</p>
+                <p className="mt-1 text-sm leading-relaxed text-[#bdbdb7]">{project.evidence}</p>
               </li>
             ))}
           </ul>
@@ -148,7 +148,7 @@ export function WorkSection() {
           <h2 id="case-dossier-title" className="pr-10 text-2xl font-bold">{activeProject.title}</h2>
           <p className="mt-2 text-sm text-[#f97316]">{activeProject.status}</p>
           <p className="mt-4 leading-relaxed">{activeProject.contribution}</p>
-          <p className="mt-3 leading-relaxed text-[#a6a69f]">{activeProject.limits}</p>
+          <p className="mt-3 leading-relaxed text-[#bdbdb7]">{activeProject.limits}</p>
           <div className="mt-6 flex flex-wrap justify-between gap-4 border-t divider-subtle pt-5 text-sm">
             <Link href={projectPath(activeProject.slug)} className={actionClass + " text-[#f97316]"}>Read the full case study</Link>
             <button

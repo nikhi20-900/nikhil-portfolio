@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "Nikhil Chhetri — Applied AI & Full-Stack Portfolio",
   description:
-    "Engineering case studies by Nikhil Chhetri across applied AI, full-stack development, and cloud infrastructure.",
+    "Engineering case studies by Nikhil Chhetri across applied AI, robotics, full-stack development, and cloud infrastructure.",
   keywords: [
     "Nikhil Chhetri",
     "Creative Developer",
@@ -27,14 +27,14 @@ export const metadata: Metadata = {
     siteName: "Nikhil Chhetri Portfolio",
     title: "Nikhil Chhetri — Applied AI & Full-Stack Portfolio",
     description:
-      "Engineering case studies across applied AI, full-stack development, and cloud infrastructure.",
+      "Engineering case studies across applied AI, robotics, full-stack development, and cloud infrastructure.",
   },
   twitter: {
     card: "summary_large_image",
     images: ["/share/portfolio"],
     title: "Nikhil Chhetri — Applied AI & Full-Stack Portfolio",
     description:
-      "Engineering case studies across applied AI, full-stack development, and cloud infrastructure.",
+      "Engineering case studies across applied AI, robotics, full-stack development, and cloud infrastructure.",
   },
   icons: {
     icon: "/favicon.ico",

@@ -1,9 +1,10 @@
+import { ProjectVisual } from "./project-visual";
 import Image from "next/image";
 import fraudDashboard from "@/public/projects/fraud-dashboard.webp";
 import type { Project } from "@/lib/projects";
 
 export function ProjectScreenshot({ project, sizes }: { project: Project; sizes: string }) {
-  if (project.slug !== "fraud-investigation-agent") return null;
+  if (project.slug !== "fraud-investigation-agent") return <ProjectVisual slug={project.slug} />;
 
   return (
     <figure className="space-y-2">

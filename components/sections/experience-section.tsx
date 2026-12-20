@@ -150,15 +150,15 @@ export function ExperienceSection() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between border-b divider-subtle pb-6 mb-12 sm:mb-16 gap-4">
           <div>
             <div className="flex items-center gap-2 font-mono text-xs tracking-widest text-[#a6a69f] uppercase mb-2">
-              <span className="text-[#f97316] font-bold">04 /</span>
+              <span className="text-[#f97316] font-bold">03 /</span>
               <span>EXPERIENCE &amp; JOURNEY</span>
             </div>
             <h2 className="text-3xl sm:text-5xl md:text-6xl font-black text-[#f5f4ef] tracking-tight">
-              VERIFIED TRACK RECORD.
+              EXPERIENCE.
             </h2>
           </div>
           <p className="text-xs sm:text-sm font-mono text-[#a6a69f] max-w-sm">
-            Distinct milestones across hardware hackathons, academic foundations, and open-source systems.
+            Hackathons, university work and independent projects.
           </p>
         </div>
 
