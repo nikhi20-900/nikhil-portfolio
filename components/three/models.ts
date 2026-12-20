@@ -1,4 +1,5 @@
 import * as T from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
 export type SceneName =
   | "navigen"
@@ -15,9 +16,11 @@ const graphite = 0x283443,
 
 export function makeModel(name: SceneName) {
   const root = new T.Group();
-  const materials = new Map<number, T.MeshPhongMaterial>();
+  const materials = new Map<number, T.MeshStandardMaterial>();
   const moving: T.Group[] = [];
   const blocks: T.Group[] = [];
+  const lamps = new T.Group();
+  root.add(lamps);
   const board = new T.Group();
   const scanner = new T.Group();
   root.add(scanner);
@@ -30,10 +33,11 @@ export function makeModel(name: SceneName) {
     if (!materials.has(color))
       materials.set(
         color,
-        new T.MeshPhongMaterial({
+        new T.MeshStandardMaterial({
           color,
-          shininess: 36,
-          specular: 0x333c47,
+          roughness: color === rubber ? 0.92 : color === aluminum ? 0.28 : 0.52,
+          metalness:
+            color === aluminum ? 0.78 : color === graphite ? 0.5 : 0.06,
           emissive:
             color === cyan || color === orange || color === 0xff394e
               ? color
@@ -51,7 +55,11 @@ export function makeModel(name: SceneName) {
     return mesh;
   }
   function box(size: Point, color: number, pos: Point, parent = root) {
-    return part(new T.BoxGeometry(...size), color, pos, parent);
+    const geometry =
+      name === "navigen" && Math.max(...size) > 1
+        ? new RoundedBoxGeometry(...size, 2, 0.038)
+        : new T.BoxGeometry(...size);
+    return part(geometry, color, pos, parent);
   }
   function cylinder(
     r: number,
@@ -92,7 +100,27 @@ export function makeModel(name: SceneName) {
       box([0.09, 0.1, 2.86], aluminum, [side * 0.88, 0.41, 0]);
       box([0.095, 0.055, 1.28], orange, [side * 0.88, 0.49, -0.54]);
       box([0.42, 0.16, 0.07], rubber, [side * 0.62, 0.25, 1.54]);
-      box([0.31, 0.065, 0.08], cyan, [side * 0.62, 0.26, 1.55]);
+      box([0.31, 0.065, 0.08], 0xf3fcff, [side * 0.62, 0.26, 1.55], lamps);
+      const lamp = new T.SpotLight(0xc9efff, 6, 3.7, 0.4, 0.64, 1.8);
+      lamp.position.set(side * 0.62, 0.26, 1.61);
+      lamp.target.position.set(side * 0.78, -1.08, 3.4);
+      const beam = new T.Mesh(
+        new T.ConeGeometry(0.4, 1.36, 18, 1, true),
+        new T.MeshBasicMaterial({
+          color: 0xbdeeff,
+          transparent: true,
+          opacity: 0.063,
+          depthWrite: false,
+          side: T.DoubleSide,
+        }),
+      );
+      beam.rotation.x = -2.03;
+      beam.position.set(side * 0.62, -0.04, 2.22);
+      lamps.add(lamp, lamp.target, beam);
+      for (let j = 0; j < 5; j++)
+        cylinder(0.035, 0.04, rubber, [side * 0.68, 0.73, j * 0.35 - 0.99]);
+      const guard = box([0.1, 0.22, 1.05], 0x384557, [side * 0.81, -0.04, 0]);
+      guard.rotation.z = side * 0.1;
       for (const z of [-1.02, 1.02]) {
         cylinder(0.095, 0.95, aluminum, [side * 0.85, -0.43, z]).rotation.z =
           Math.PI / 2;
@@ -116,6 +144,22 @@ export function makeModel(name: SceneName) {
         wheel.position.set(side * 1.14, -0.43, z);
         root.add(wheel);
         moving.push(wheel);
+        const sidewall = part(
+          new T.TorusGeometry(0.51, 0.09, 10, 40),
+          rubber,
+          [side * 0.208, 0, 0],
+          wheel,
+        );
+        sidewall.rotation.y = Math.PI / 2;
+        for (let j = 0; j < 6; j++) {
+          const a = (j * Math.PI) / 3;
+          box(
+            [0.052, 0.065, 0.23],
+            graphite,
+            [side * 0.296, 0.22 * Math.sin(a), 0.22 * Math.cos(a)],
+            wheel,
+          ).rotation.x = -a;
+        }
         for (const [radius, width, color, x] of [
           [0.615, 0.52, rubber, 0],
           [0.48, 0.54, graphite, 0],
@@ -316,7 +360,7 @@ export function makeModel(name: SceneName) {
       w.position.x = Math.sign(w.position.x) * (active ? 2.06 : 1.14);
     });
   }
-  return { root, update, separate };
+  return { root, update, separate, lamps };
 }
 
 export function studio(name: SceneName) {
@@ -354,6 +398,21 @@ export function studio(name: SceneName) {
     ground.position.y = -0.08;
     ground.receiveShadow = true;
     track.add(ground);
+    for (let i = 0; i < 32; i++) {
+      const a = i * 2.39996,
+        r = i % 2 ? 2.59 : 0.69;
+      const stone = new T.Mesh(
+        new T.IcosahedronGeometry(0.055 + 0.026 * (i % 3)),
+        new T.MeshStandardMaterial({
+          color: i % 2 ? 0x7b7068 : 0x566067,
+          flatShading: true,
+        }),
+      );
+      stone.position.set(Math.sin(a) * r, 0.005, Math.cos(a) * r * 0.7);
+      stone.scale.y = 0.65;
+      stone.castShadow = true;
+      track.add(stone);
+    }
     const path = new T.BufferGeometry().setFromPoints(
       Array.from({ length: 96 }, (_, i) => route((2 * Math.PI * i) / 96)),
     );
@@ -378,7 +437,9 @@ export function studio(name: SceneName) {
     wire: boolean,
     course: boolean,
     exploded: boolean,
+    lights: boolean,
   ) {
+    model.lamps.visible = lights;
     track.visible = course;
     shadow.visible = !course;
     if (name === "navigen") model.separate(exploded);

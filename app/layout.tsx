@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import {Guide} from "@/components/guide";
 import { Analytics } from "@vercel/analytics/next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
@@ -47,7 +48,7 @@ export const metadata: Metadata = {
       "Engineering case studies across applied AI, robotics, full-stack development, and cloud infrastructure.",
   },
   icons: {
-    icon: "/favicon.ico",
+    icon: "/nc.svg",
   },
 };
 
@@ -70,6 +71,7 @@ export default function RootLayout({
           }}
         />
         {children}
+        <Guide/>
         <Analytics />
       </body>
     </html>

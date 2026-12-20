@@ -1,3 +1,4 @@
+import {Architecture} from "@/components/architecture";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -75,6 +76,7 @@ export default async function ProjectPage({ params }: Props) {
         </header>
         {project.featured && <Link href={`/lab?project=${project.slug}`} className="mb-6 inline-flex rounded-full bg-orange-300 px-5 py-3 font-bold text-black">Try interactive demo →</Link>}
         <div className="grid gap-8">
+          <Architecture slug={project.slug}/>
           <ProjectScreenshot project={project} sizes="(min-width: 1024px) 960px, 90vw" />
           <ProjectDetails project={project} />
         </div>

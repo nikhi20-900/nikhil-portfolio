@@ -631,3 +631,352 @@ html:has(.model-expanded) {
 .model-expanded .motor-label {
   display: none;
 }
+
+/* Portfolio guide and project tools */
+.guide-dock,
+.guide-action,
+.guide-dock > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.guide-dock {
+  position: fixed;
+  right: 20px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  z-index: 41;
+  padding: 4px;
+  background: #121b24ed;
+  border: 1px solid #90b7c646;
+  box-shadow: 0 8px 30px #0005;
+  backdrop-filter: blur(12px);
+  border-radius: 40px;
+  color: #f7f5ee;
+}
+.guide-dock > * {
+  min-height: 40px;
+  padding: 0 11px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+.guide-dock button {
+  background: #ffae71;
+  color: #19202a;
+  border-radius: 28px;
+  padding: 0 15px;
+}
+.guide-dialog {
+  position: fixed;
+  inset: auto 20px 20px auto;
+  z-index: 90;
+  margin: 0;
+  width: min(420px, calc(100vw - 32px));
+  border: 1px solid #90a9c548;
+  border-radius: 22px;
+  background: var(--surface-1);
+  color: var(--foreground);
+  box-shadow: 0 18px 60px #0006;
+}
+.guide-dialog::backdrop {
+  background: #02071087;
+  backdrop-filter: blur(4px);
+}
+.guide-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  height: min(610px, 85dvh);
+}
+.guide-log {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  padding-right: 5px;
+}
+.guide-log a,
+.guide-page a {
+  color: #ffb47b;
+  text-underline-offset: 4px;
+  font-weight: 550;
+}
+.guide-log a {
+  font-size: 13px;
+}
+.guide-log a:hover,
+.guide-page a:hover {
+  text-decoration: underline;
+}
+.guide-sheet form,
+.guide-log .question,
+.suggest,
+.guide-action {
+  border: 1px solid #7395ad50;
+  background: var(--background);
+  border-radius: 12px;
+  padding: 10px 13px;
+  font-size: 14px;
+}
+.guide-sheet form {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+}
+.guide-sheet input {
+  min-width: 0;
+  flex: 1;
+  padding: 4px;
+  font-size: 16px;
+}
+.guide-sheet form button {
+  background: #ffae71;
+  color: #111b22;
+  border-radius: 50%;
+  padding: 8px;
+}
+.guide-sheet form button:disabled {
+  opacity: 0.5;
+}
+.guide-log .question {
+  margin: 16px 0 12px 28px;
+  background: #7299b222;
+  width: fit-content;
+  margin-left: auto;
+}
+.suggest {
+  display: block;
+  text-align: left;
+  width: 100%;
+  margin: 8px 0;
+}
+.guide button,
+.guide-action,
+.flow button,
+.model .hotspot {
+  cursor: pointer;
+}
+.guide-action:hover,
+.suggest:hover,
+.flow button:hover {
+  border-color: #ff9c59;
+}
+.guide-page {
+  max-width: 960px;
+  margin: auto;
+  padding: 48px 24px 120px;
+  overflow-wrap: anywhere;
+}
+.guide-page h1 {
+  font-size: clamp(36px, 5vw, 64px);
+  font-weight: 850;
+  letter-spacing: -0.045em;
+  line-height: 1.06;
+  margin: 40px 0 28px;
+}
+.guide-page h2 {
+  font-size: clamp(20px, 2.5vw, 29px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  margin: 10px 0;
+}
+.guide-page p {
+  margin: 14px 0;
+  line-height: 1.68;
+  color: var(--muted);
+}
+.guide-page article {
+  max-width: 720px;
+}
+.guide-page article p {
+  color: var(--foreground);
+  font-size: 18px;
+}
+.blueprint {
+  padding: clamp(16px, 3vw, 28px);
+  background: var(--surface-1);
+  border-radius: 18px;
+  border: 1px solid #8596a436;
+  overflow-wrap: anywhere;
+}
+.flow {
+  display: flex;
+  gap: 22px;
+  margin: 22px 0;
+}
+.flow button {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  text-align: left;
+  border: 1px solid #8299ac65;
+  border-radius: 10px;
+  font-size: 14px;
+  padding: 14px;
+  background: var(--background);
+  font-weight: 600;
+}
+.flow small,
+.flow-detail code {
+  color: #74dce8;
+  font: 12px var(--font-geist-mono);
+}
+.flow button[aria-pressed="true"] {
+  background: #ff9d4914;
+  border-color: #ff9947;
+}
+.flow button:not(:last-child):after {
+  content: "→";
+  position: absolute;
+  left: 100%;
+  width: 22px;
+  top: 40%;
+  text-align: center;
+  color: #71cedd;
+}
+.flow[data-playing="true"] button[aria-pressed="true"]:not(:last-child):after {
+  animation: signal 1.2s infinite;
+}
+@keyframes signal {
+  from {
+    translate: -4px 0;
+    opacity: 0.3;
+  }
+  to {
+    translate: 4px 0;
+    opacity: 1;
+  }
+}
+.flow-detail {
+  background: var(--background);
+  border-radius: 12px;
+  padding: 18px;
+  min-height: 145px;
+}
+.flow-detail p {
+  color: var(--muted);
+  margin: 6px 0;
+}
+.compare-row {
+  padding-top: 18px;
+  margin-top: 18px;
+  border-top: 1px solid #809db046;
+}
+.compare-row h2 {
+  text-transform: capitalize;
+}
+.model .hotspot {
+  pointer-events: auto;
+  padding: 6px 10px;
+  background: #0b2030;
+  color: #83ecf8;
+  border: 1px solid #66d7dc69;
+  border-radius: 20px;
+  z-index: 1;
+  text-transform: uppercase;
+}
+.model .hotspot[aria-pressed="true"] {
+  background: #ffb579;
+  color: #101923;
+}
+.model-expanded .hotspot {
+  display: block;
+}
+.driver {
+  position: relative;
+  aspect-ratio: 1.7;
+  background: #121926;
+  margin: 14px 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.driver span {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  border-radius: 6px;
+  background: #10202cbd;
+  padding: 5px 10px;
+  font: 11px var(--font-geist-mono);
+  color: white;
+}
+.driver i {
+  position: absolute;
+  bottom: 0;
+  left: 14%;
+  right: 14%;
+  height: 14%;
+  background: linear-gradient(#ff8e3a 12%, #263844 13%, #0e1a22);
+  clip-path: polygon(15% 0, 85% 0, 100% 100%, 0 100%);
+}
+.terrain.compact-map {
+  max-width: 180px;
+  margin-inline: auto;
+}
+.compact-map span {
+  font-size: 10px;
+}
+[data-theme="light"] :is(.guide-page a, .guide-log a) {
+  color: #984010;
+}
+[data-theme="light"] :is(.flow small, .flow-detail code, .flow button:after) {
+  color: #086673;
+}
+[data-theme="light"] .model .hotspot {
+  color: #94e8fd;
+}
+[data-theme="light"] .model .hotspot[aria-pressed="true"] {
+  color: #152733;
+}
+@media (max-width: 760px) {
+  .flow {
+    flex-direction: column;
+    gap: 17px;
+  }
+  .flow button {
+    display: flex;
+    align-items: center;
+    padding: 10px 14px;
+  }
+  .flow button:not(:last-child):after {
+    content: "↓";
+    left: 8px;
+    top: 100%;
+    height: 17px;
+    line-height: 17px;
+  }
+  .guide-dock {
+    right: 10px;
+    bottom: 10px;
+  }
+  .guide-dialog {
+    inset: auto 16px 12px auto;
+  }
+  .guide-page {
+    padding-inline: 16px;
+  }
+  .guide-page .blueprint {
+    padding: 14px;
+  }
+}
+@media screen {
+  body {
+    padding-bottom: 78px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  main.guide-page {
+    animation: arrive 0.25s ease-out;
+  }
+}
