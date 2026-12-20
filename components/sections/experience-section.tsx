@@ -3,7 +3,8 @@
 import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { Trophy, GraduationCap, GitPullRequest, Award } from "lucide-react";
+import { currentRole } from "@/lib/site";
+import { BriefcaseBusiness, Trophy, GraduationCap, GitPullRequest, Award } from "lucide-react";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -11,15 +12,20 @@ if (typeof window !== "undefined") {
 
 interface MilestoneItem {
   year: string;
-  category: "HACKATHONS & INNOVATION" | "ACADEMIC" | "INDEPENDENT SYSTEMS" | "COMPETITIVE SPRINTS";
+  category: typeof currentRole.category | "HACKATHONS & INNOVATION" | "ACADEMIC" | "INDEPENDENT SYSTEMS" | "COMPETITIVE SPRINTS";
   title: string;
   organization: string;
   icon: React.ElementType;
-  summary: string;
-  verifiedDetails: string[];
+  summary?: string;
+  verifiedDetails?: string[];
 }
 
 const MILESTONES: MilestoneItem[] = [
+  {
+    ...currentRole,
+    icon: BriefcaseBusiness,
+    year: `${currentRole.location} · ${currentRole.year}`,
+  },
   {
     year: "2025",
     category: "HACKATHONS & INNOVATION",
@@ -158,7 +164,7 @@ export function ExperienceSection() {
             </h2>
           </div>
           <p className="text-xs sm:text-sm font-mono text-[#a6a69f] max-w-sm">
-            Hackathons, university work and independent projects.
+            My internship, hackathons, university work and independent projects.
           </p>
         </div>
 
@@ -206,19 +212,19 @@ export function ExperienceSection() {
                       {item.organization}
                     </p>
 
-                    <p className="text-xs sm:text-sm text-[#a6a69f] leading-relaxed mb-5 font-light">
+                    {item.summary && <p className="text-xs sm:text-sm text-[#a6a69f] leading-relaxed mb-5 font-light">
                       {item.summary}
-                    </p>
+                    </p>}
 
                     {/* Verified Details */}
-                    <ul className="space-y-2 font-mono text-xs text-[#f5f4ef]/85">
+                    {item.verifiedDetails && <ul className="space-y-2 font-mono text-xs text-[#f5f4ef]/85">
                       {item.verifiedDetails.map((detail, dIdx) => (
                         <li key={dIdx} className="flex items-start gap-2.5">
                           <span className="text-[#f97316] shrink-0 font-bold">›</span>
                           <span>{detail}</span>
                         </li>
                       ))}
-                    </ul>
+                    </ul>}
                   </div>
                 </div>
               );
