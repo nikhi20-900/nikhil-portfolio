@@ -99,6 +99,9 @@ export function SkillsSection() {
           </p>
         </div>
 
+        <nav aria-label="Explore technical domains" className="constellation">
+          {CAPABILITY_GROUPS.map(group=><a key={group.number} href={"#domain-"+group.number}>{group.title.split(" &")[0]}</a>)}
+        </nav>
         {/* 4 Clean Capability Groups */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
           {CAPABILITY_GROUPS.map((group) => {
@@ -106,8 +109,8 @@ export function SkillsSection() {
 
             return (
               <div
-                key={group.number}
-                className="p-6 sm:p-8 rounded-2xl bg-[#13161e] border border-white/[0.08] hover:border-white/[0.18] transition-colors flex flex-col justify-between"
+                id={"domain-"+group.number} key={group.number}
+                className="scroll-mt-24 p-6 sm:p-8 rounded-2xl bg-[#13161e] border border-white/[0.08] hover:border-white/[0.18] transition-colors flex flex-col justify-between"
               >
                 <div>
                   {/* Top indicator & icon */}
