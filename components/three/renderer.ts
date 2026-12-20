@@ -1,4 +1,5 @@
-import { Mesh, WebGLRenderer } from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { PMREMGenerator, Mesh, WebGLRenderer } from "three";
 import { studio, type SceneName } from "./models";
 
 export function mount(
@@ -6,6 +7,8 @@ export function mount(
   name: SceneName,
   options: {
     course: boolean;
+    lights: boolean;
+    focus: number;
     exploded: boolean;
     wire: boolean;
     paused: boolean;
@@ -21,6 +24,18 @@ export function mount(
   });
   renderer.shadowMap.enabled = name === "navigen" && host.clientWidth >= 440;
   const { scene, camera, update } = studio(name);
+  const environment = name === "navigen" ? new RoomEnvironment() : null;
+  const generator = environment ? new PMREMGenerator(renderer) : null;
+  const reflection =
+    environment && generator
+      ? generator.fromScene(environment, 0.04, 0.1, 30, { size: 64 })
+      : null;
+  if (reflection) {
+    scene.environment = reflection.texture;
+    scene.environmentIntensity = 0.46;
+  }
+  generator?.dispose();
+  environment?.dispose();
   const canvas = renderer.domElement;
   canvas.style.cssText =
     "width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab";
@@ -37,7 +52,17 @@ export function mount(
     drag: number | null = null,
     offset = 0,
     hover = 0;
+  let zoom = 1,
+    aim = 0;
   function draw() {
+    const speed = options.reduced || options.paused ? 1 : 0.18;
+    zoom += ((options.focus ? 1.48 : 1) - zoom) * speed;
+    aim +=
+      ((options.focus === 1 ? 0.83 : options.focus === 2 ? -0.59 : 0) - aim) *
+      speed;
+    camera.position.y = aim;
+    camera.zoom = zoom;
+    camera.updateProjectionMatrix();
     const auto = !options.reduced && !options.paused;
     update(
       t,
@@ -47,6 +72,7 @@ export function mount(
       options.wire || (name === "navigen" && auto && t < 0.58),
       options.course,
       options.exploded,
+      options.lights,
     );
     renderer.render(scene, camera);
   }
@@ -104,6 +130,7 @@ export function mount(
           if (!Array.isArray(m)) m.dispose();
         }
       });
+      reflection?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
     },

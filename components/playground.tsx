@@ -4,6 +4,7 @@ import Link from "next/link";
 import { featuredProjects, projectPath } from "@/lib/projects";
 import { Viewer } from "./three/viewer";
 import type { SceneName } from "./three/models";
+import {Architecture} from "./architecture";
 import { Demo } from "./demos";
 
 export function Playground({ initial }: { initial?: string }) {
@@ -54,6 +55,7 @@ export function Playground({ initial }: { initial?: string }) {
           </Link>
         </div>
       </div>
+      <div className="mt-8"><Architecture key={name} slug={name}/></div>
     </>
   );
 }

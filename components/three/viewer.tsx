@@ -25,6 +25,8 @@ export function Viewer({
   const instance = useRef<ReturnType<typeof mount> | null>(null);
   const options = useRef({
     course: false,
+    lights: true,
+    focus: 0,
     exploded: false,
     wire: false,
     paused: false,
@@ -33,6 +35,20 @@ export function Viewer({
     reduced: false,
   });
   const frame = useRef<HTMLDivElement>(null);
+  const [lights, light] = useState(true),
+    [focus, inspect] = useState(0);
+  function target(id: number) {
+    options.current.focus = id;
+    inspect(id);
+    if (id) {
+      options.current.course = false;
+      setCourse(false);
+      options.current.exploded = false;
+      explode(false);
+      options.current.angle = id === 1 ? 0.43 : -0.53;
+    } else options.current.angle = 0;
+    instance.current?.refresh();
+  }
   const [expanded, expand] = useState(false);
   const [exploded, explode] = useState(false);
   useEffect(() => {
@@ -145,22 +161,54 @@ export function Viewer({
         (expanded ? " model-expanded" : "")
       }
     >
-      <div className="model-stage" role="img" aria-label={descriptions[name]}>
+      <div className="model-stage">
         <div className="model-floor" />
         <div
+          role="img"
+          aria-label={descriptions[name]}
           ref={host}
           className="model-art"
           style={{
             backgroundImage: ready ? "none" : `url(/projects/${name}.webp)`,
           }}
         />
-        {hero && (
+        {ready && name === "navigen" && !course && !exploded ? (
           <>
-            <span className="sensor-label">01 / VISION</span>
-            <span className="motor-label">02 / DRIVE</span>
+            <button
+              className="sensor-label hotspot"
+              aria-pressed={focus === 1}
+              onClick={() => target(focus === 1 ? 0 : 1)}
+            >
+              01 / Vision
+            </button>
+            <button
+              className="motor-label hotspot"
+              aria-pressed={focus === 2}
+              onClick={() => target(focus === 2 ? 0 : 2)}
+            >
+              02 / Drive
+            </button>
           </>
+        ) : (
+          hero &&
+          !ready && (
+            <>
+              <span className="sensor-label">01 / VISION</span>
+              <span className="motor-label">02 / DRIVE</span>
+            </>
+          )
         )}
       </div>
+      {focus > 0 && ready && (
+        <p className="text-sm px-4 py-2 text-center">
+          {focus === 1
+            ? "Camera → Raspberry Pi · OpenCV identifies obstacles before Nav2 plans a path."
+            : "ESP32 → Motors · A separate control loop keeps the wheels responding."}{" "}
+          <button className="underline" onClick={() => target(0)}>
+            Reset view
+          </button>
+        </p>
+      )}
       <div className="model-tools">
         {ready ? (
           <>
@@ -184,6 +232,7 @@ export function Viewer({
               <button
                 aria-pressed={exploded}
                 onClick={() => {
+                  target(0);
                   options.current.exploded = !exploded;
                   explode(!exploded);
                   setCourse(false);
@@ -192,6 +241,18 @@ export function Viewer({
                 }}
               >
                 {exploded ? "Assemble" : "Explode"}
+              </button>
+            )}
+            {name === "navigen" && (
+              <button
+                aria-pressed={lights}
+                onClick={() => {
+                  options.current.lights = !lights;
+                  light(!lights);
+                  instance.current?.refresh();
+                }}
+              >
+                Lights
               </button>
             )}
             <button data-expand onClick={() => expand(!expanded)}>
@@ -225,6 +286,7 @@ export function Viewer({
             onClick={() => {
               options.current.exploded = false;
               explode(false);
+              target(0);
               options.current.course = !course;
               setCourse(!course);
               instance.current?.refresh();

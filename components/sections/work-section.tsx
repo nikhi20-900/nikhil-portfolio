@@ -50,6 +50,7 @@ export function WorkSection() {
             Case studies in applied AI, robotics, full-stack development, and cloud infrastructure.
           </p>
           <Link href="/lab" className="mt-4 inline-flex items-center gap-2 font-mono text-sm text-orange-300 hover:underline">Open engineering playground <ArrowUpRight size={16}/></Link>
+          <Link href="/compare" className="ml-4 text-sm underline">Compare projects</Link>
         </header>
 
         <div className="grid gap-5 md:grid-cols-2">

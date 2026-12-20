@@ -1,4 +1,6 @@
 "use client";
+import dynamic from "next/dynamic";
+const Driver=dynamic(()=>import("./three/driver"),{ssr:false});
 import { useState } from "react";
 import {
   ArrowUp,
@@ -222,12 +224,14 @@ const rocks = [
   10, 11, 12, 14, 19, 23, 28, 30, 31, 32, 34, 39, 43, 46, 47, 48, 50, 51, 52,
 ];
 function Drive() {
+  const [camera,toggle]=useState(false),[heading,turn]=useState(0);
   const [position, set] = useState(54),
     [steps, count] = useState(0),
     [note, say] = useState("Reach the orange beacon.");
   function move(key: string) {
     const direction = moves.find(([k]) => k === key);
     if (!direction || position === 8) return;
+    turn(Math.atan2(direction[1],-direction[2]));
     const x = (position % 9) + direction[1],
       y = Math.floor(position / 9) + direction[2],
       next = y * 9 + x;
@@ -246,8 +250,10 @@ function Drive() {
       <p>
         Focus the map and use arrow keys, or tap the controls. Avoid the rocks.
       </p>
+      <button aria-pressed={camera} onClick={()=>toggle(!camera)}>{camera?"Hide camera":"First-person camera"}</button>
+      {camera&&<Driver position={position} heading={heading} rocks={rocks}/>}
       <div
-        className="terrain"
+        className={camera?"terrain compact-map":"terrain"}
         tabIndex={0}
         role="group"
         aria-label="Rover map. Use arrow keys to drive."
@@ -288,7 +294,7 @@ function Drive() {
         <button
           aria-label="Reset rover"
           onClick={() => {
-            set(54);
+            turn(0);set(54);
             count(0);
             say("Reach the orange beacon.");
           }}
@@ -297,7 +303,7 @@ function Drive() {
         </button>
       </div>
       <p role="status">
-        {note} · {steps} moves · Row {Math.floor(position / 9) + 1}, column{" "}
+        {note} · {steps} {steps===1?"move":"moves"} · Row {Math.floor(position / 9) + 1}, column{" "}
         {(position % 9) + 1}
       </p>
     </>

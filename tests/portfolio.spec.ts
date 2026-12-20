@@ -144,3 +144,38 @@ test("recruiter view and interactive demos work on a phone without WebGL", async
   await page.reload();
   await expect(page.getByRole("heading",{name:"NAVIGEN"})).toBeVisible();
 });
+
+test("guide links grounded answers to interactive diagrams and handles unknowns",async({page})=>{
+ await page.goto("/");
+ await page.getByRole("button",{name:"Ask Nikhil AI"}).click();
+ const panel=page.getByRole("dialog",{name:"Ask Nikhil AI"});
+ await panel.getByRole("button",{name:/Explain the fraud/}).click();
+ await expect(panel.getByText(/React → FastAPI/)).toBeVisible();
+ const input=panel.getByRole("textbox");
+ await input.fill("What are its limitations?");
+ await input.press("Enter");
+ await expect(panel.getByText(/defaults to a graph simulator/)).toBeVisible();
+ await input.fill("What is the weather?");
+ await input.press("Enter");
+ await expect(panel.getByText(/verified answer/)).toBeVisible();
+ await panel.getByRole("link",{name:/Architecture/}).first().click();
+ await expect(page).toHaveURL(/fraud-investigation-agent#architecture$/);
+ await page.getByRole("button",{name:/Graph lookup/}).click();
+ await expect(page.getByText("4 accounts · 1 emulator")).toBeVisible();
+ await page.getByRole("button",{name:"Next step"}).click();
+ await expect(page.getByText("Review the shared device ring")).toBeVisible();
+});
+
+test("mobile project comparison, QR and architecture fit without WebGL",async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("/explore");
+ await expect(page.getByRole("link",{name:/Download QR/})).toHaveAttribute("href",/^data:image\/png/);
+ await page.getByRole("link",{name:/Compare projects/}).click();
+ await page.getByRole("combobox").first().selectOption("2");
+ await expect(page.getByRole("link",{name:/MeetingMind/})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+ await page.goto("/projects/navigen");
+ await page.getByRole("button",{name:/ESP32/}).click();
+ await expect(page.getByText("Motor update",{exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
