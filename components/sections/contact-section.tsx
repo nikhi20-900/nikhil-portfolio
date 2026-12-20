@@ -66,7 +66,8 @@ export function ContactSection() {
             aria-hidden="true"
           />
 
-          <div className="max-w-3xl mb-10">
+          <div className="contact-globe" aria-label="Bangalore, India" role="img" />
+          <div className="max-w-3xl mb-10 md:pr-44">
             <h3 className="text-2xl sm:text-4xl font-bold text-[#f5f4ef] tracking-tight mb-4">
               Have a problem worth building a system for?
             </h3>

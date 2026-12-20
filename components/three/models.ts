@@ -1,0 +1,321 @@
+import * as T from "three";
+
+export type SceneName =
+  | "navigen"
+  | "fraud-investigation-agent"
+  | "meeting-mind"
+  | "phishing-url-detection"
+  | "scaling-lunch-rush";
+type Point = [number, number, number];
+const graphite = 0x283443,
+  rubber = 0x131a24,
+  aluminum = 0x91a2ad,
+  orange = 0xff761c,
+  cyan = 0x53ecff;
+
+export function makeModel(name: SceneName) {
+  const root = new T.Group();
+  const materials = new Map<number, T.MeshPhongMaterial>();
+  const moving: T.Group[] = [];
+  const blocks: T.Group[] = [];
+  const scanner = new T.Group();
+  root.add(scanner);
+  function part(
+    shape: T.BufferGeometry,
+    color: number,
+    pos: Point,
+    parent = root,
+  ) {
+    if (!materials.has(color))
+      materials.set(
+        color,
+        new T.MeshPhongMaterial({
+          color,
+          shininess: 36,
+          specular: 0x333c47,
+          emissive:
+            color === cyan || color === orange || color === 0xff394e
+              ? color
+              : 0,
+          emissiveIntensity: 0.42,
+        }),
+      );
+    const mesh = new T.Mesh(shape, materials.get(color)!);
+    mesh.position.set(...pos);
+    parent.add(mesh);
+    return mesh;
+  }
+  function box(size: Point, color: number, pos: Point, parent = root) {
+    return part(new T.BoxGeometry(...size), color, pos, parent);
+  }
+  function cylinder(
+    r: number,
+    h: number,
+    color: number,
+    pos: Point,
+    parent = root,
+  ) {
+    return part(new T.CylinderGeometry(r, r, h, 24), color, pos, parent);
+  }
+  function line(points: Point[], color: number, parent = root) {
+    const path = new T.BufferGeometry().setFromPoints(
+      points.map((p) => new T.Vector3(...p)),
+    );
+    parent.add(new T.Line(path, new T.LineBasicMaterial({ color })));
+  }
+  if (name === "navigen") {
+    // Forward is +Z. Wheel axles run across X, with the camera above the deck.
+    box([1.72, 0.55, 2.85], rubber, [0, -0.17, 0]);
+    box([1.96, 0.12, 3.06], orange, [0, 0.12, 0]);
+    box([1.92, 0.18, 3.04], graphite, [0, 0.26, 0]);
+    box([1.5, 0.32, 1.95], 0x465464, [0, 0.5, -0.23]);
+    box([1.54, 0.06, 2], aluminum, [0, 0.68, -0.23]);
+    for (let i = 0; i < 8; i++)
+      box([0.86, 0.045, 0.062], rubber, [0, 0.73, -1 + i * 0.112]);
+    for (const side of [-1, 1]) {
+      box([0.09, 0.1, 2.86], aluminum, [side * 0.88, 0.41, 0]);
+      box([0.095, 0.055, 1.28], orange, [side * 0.88, 0.49, -0.54]);
+      box([0.42, 0.16, 0.07], rubber, [side * 0.62, 0.25, 1.54]);
+      box([0.31, 0.065, 0.08], cyan, [side * 0.62, 0.26, 1.55]);
+      for (const z of [-1.02, 1.02]) {
+        const wheel = new T.Group();
+        wheel.position.set(side * 1.14, -0.43, z);
+        root.add(wheel);
+        moving.push(wheel);
+        for (const [radius, width, color, x] of [
+          [0.615, 0.52, rubber, 0],
+          [0.48, 0.54, graphite, 0],
+          [0.385, 0.56, orange, 0],
+          [0.315, 0.58, rubber, 0],
+          [0.16, 0.63, aluminum, 0],
+          [0.088, 0.66, orange, 0],
+        ]) {
+          cylinder(radius, width, color, [x, 0, 0], wheel).rotation.z =
+            Math.PI / 2;
+        }
+        for (let i = 0; i < 20; i++) {
+          const a = (i * Math.PI) / 10;
+          const tread = box(
+            [0.55, 0.085, 0.134],
+            0x222b36,
+            [0, 0.62 * Math.cos(a), 0.62 * Math.sin(a)],
+            wheel,
+          );
+          tread.rotation.x = a;
+          if (i % 4 === 0)
+            cylinder(
+              0.037,
+              0.036,
+              aluminum,
+              [side * 0.3, 0.243 * Math.cos(a), 0.243 * Math.sin(a)],
+              wheel,
+            ).rotation.z = Math.PI / 2;
+        }
+      }
+    }
+    box([1.84, 0.13, 0.16], graphite, [0, -0.26, 1.55]);
+    for (let i = -3; i <= 3; i++)
+      box([0.075, 0.18, 0.055], aluminum, [i * 0.105, -0.035, 1.44]);
+    cylinder(0.23, 0.13, rubber, [0, 0.78, 0.42]);
+    cylinder(0.093, 0.78, aluminum, [0, 1.11, 0.42]);
+    cylinder(0.14, 0.14, orange, [0, 1.28, 0.42]);
+    scanner.position.set(0, 1.53, 0.42);
+    box([1.04, 0.37, 0.4], graphite, [0, 0, 0], scanner);
+    box([1.06, 0.05, 0.42], orange, [0, 0.19, 0], scanner);
+    for (const x of [-0.31, 0.31]) {
+      cylinder(0.143, 0.1, rubber, [x, 0, 0.22], scanner).rotation.x =
+        Math.PI / 2;
+      cylinder(0.094, 0.11, cyan, [x, 0, 0.23], scanner).rotation.x =
+        Math.PI / 2;
+      cylinder(0.056, 0.12, 0x154361, [x, 0, 0.24], scanner).rotation.x =
+        Math.PI / 2;
+    }
+    for (let i = -2; i <= 2; i++)
+      line(
+        [
+          [0, 0, 0.23],
+          [i * 0.46, -1.93, 2.12],
+        ],
+        0x327e91,
+        scanner,
+      );
+    root.position.y = -0.24;
+  } else if (name === "fraud-investigation-agent") {
+    const nodes: Point[] = [
+      [0, 0, 0],
+      [-1.15, 0.93, 0.4],
+      [1.26, 0.7, -0.2],
+      [0.86, -0.92, 0.55],
+      [-1.22, -0.85, -0.43],
+    ];
+    for (let i = 0; i < 16; i++) {
+      const a = (i * Math.PI) / 8;
+      nodes.push([
+        2.28 * Math.cos(a),
+        1.55 * Math.sin(a),
+        Math.sin(3 * a) * 0.7,
+      ]);
+    }
+    nodes.forEach((p, i) => {
+      const hot = i === 0 || i === 2 || i === 7 || i === 8;
+      part(
+        new T.SphereGeometry(i === 0 ? 0.29 : i < 5 ? 0.2 : 0.112, 16, 12),
+        hot ? 0xff394e : i < 5 ? orange : cyan,
+        p,
+      );
+      if (i)
+        line(
+          [
+            p,
+            nodes[i < 5 ? 0 : 1 + (Math.floor(((i - 5 + 2) % 16) / 4 + 1) % 4)],
+          ],
+          hot ? 0xff394e : 0x498799,
+        );
+    });
+    line([nodes[7], nodes[2], nodes[8]], 0xff394e);
+    part(new T.TorusGeometry(0.41, 0.022, 6, 36), 0xff394e, [0, 0, 0], scanner);
+  } else if (name === "scaling-lunch-rush") {
+    for (let i = 0; i < 5; i++) {
+      const g = new T.Group();
+      root.add(g);
+      blocks.push(g);
+      const x = ((i % 3) - 1) * 1.35 + (i > 2 ? 0.675 : 0),
+        z = i > 2 ? 0.84 : -0.84;
+      g.position.set(x, 0, z);
+      box([1.14, 1.12, 1.16], graphite, [0, 0, 0], g);
+      box([1.15, 0.085, 1.17], i ? cyan : orange, [0, 0.49, 0], g);
+      for (let k = 0; k < 5; k++)
+        box([0.08, 0.78, 0.06], aluminum, [k * 0.19 - 0.38, -0.04, 0.59], g);
+      box([0.04, 0.12, 0.34], cyan, [0.58, 0.19, 0.22], g);
+    }
+  } else if (name === "meeting-mind") {
+    for (let i = -1; i <= 1; i++) {
+      const g = new T.Group();
+      root.add(g);
+      blocks.push(g);
+      g.position.set(i * 1.56, i === 0 ? 0.49 : -0.38, i === 0 ? -0.48 : 0.4);
+      g.rotation.y = -i * 0.28;
+      box([1.22, 1.64, 0.12], graphite, [0, 0, 0], g);
+      box([0.65, 0.105, 0.04], i === 0 ? orange : cyan, [-0.13, 0.49, 0.07], g);
+      for (let j = 0; j < 5; j++)
+        box(
+          [j === 4 ? 0.54 : 0.86, 0.035, 0.04],
+          aluminum,
+          [j === 4 ? -0.16 : 0, 0.17 - j * 0.164, 0.07],
+          g,
+        );
+      if (i)
+        line(
+          [
+            [0, -0.34, -0.48],
+            [0, -1.49, 0.4],
+            [i * 1.56, -1.49, 0.4],
+            [i * 1.56, -1.19, 0.4],
+          ],
+          cyan,
+        );
+    }
+  } else {
+    box([4.62, 1.95, 0.2], graphite, [0, 0, 0]);
+    for (let i = 0; i < 18; i++) {
+      const h =
+        0.16 + Math.abs(Math.cos(i * 2.3)) * (i === 4 || i === 11 ? 1.34 : 0.8);
+      box([0.138, h, 0.12], i === 4 || i === 11 ? orange : cyan, [
+        i * 0.235 - 2,
+        -0.72 + h / 2,
+        0.14,
+      ]);
+    }
+    box([0.042, 2.35, 0.05], 0xffffff, [0, 0, 0.26], scanner);
+  }
+  const angle =
+    name === "navigen" ? -0.71 : name === "scaling-lunch-rush" ? -0.49 : -0.15;
+  const tilt =
+    name === "navigen" ? 0.32 : name === "scaling-lunch-rush" ? 0.55 : 0.12;
+  root.rotation.order = "YXZ";
+  function update(t: number, yaw = 0, pitch = 0, load = 5, wire = false) {
+    root.rotation.set(0, angle + yaw, 0);
+    root.rotateOnWorldAxis(new T.Vector3(1, 0, 0), tilt + pitch);
+    moving.forEach((w) => (w.rotation.x = t * 0.63));
+    scanner.rotation.y = Math.sin(t * 1.25) * 0.36;
+    if (name === "meeting-mind")
+      blocks.forEach((g, i) => {
+        g.position.y = (i === 1 ? 0.49 : -0.38) + Math.sin(t * 1.4 + i) * 0.08;
+      });
+    if (name === "phishing-url-detection")
+      scanner.position.x = Math.sin(t * 1.45) * 2.12;
+    if (name === "fraud-investigation-agent")
+      scanner.scale.setScalar(1 + 0.2 * Math.sin(t * 3));
+    blocks.forEach((block, i) => {
+      block.visible = i < load;
+    });
+    materials.forEach((m) => {
+      m.wireframe = wire;
+    });
+  }
+  update(0);
+  return { root, update };
+}
+
+export function studio(name: SceneName) {
+  const scene = new T.Scene();
+  const camera = new T.OrthographicCamera(-3.1, 3.1, 2.35, -2.35, 0.1, 30);
+  camera.position.z = 9;
+  const key = new T.DirectionalLight(0xfff3df, 2.45);
+  key.position.set(4, 7, 3);
+  const rim = new T.DirectionalLight(0x88dbff, 2.1);
+  rim.position.set(-4, 2, -3);
+  const model = makeModel(name);
+  scene.add(model.root, key, rim, new T.AmbientLight(0xe7f1ff, 1.05));
+  // A closed demonstration course, independent of the physical rover's telemetry.
+  const track = new T.Group();
+  const mount = new T.Group();
+  const route = (a: number) =>
+    new T.Vector3(2.05 * Math.sin(a), 0, 1.36 * Math.cos(a));
+  if (name === "navigen") {
+    const path = new T.BufferGeometry().setFromPoints(
+      Array.from({ length: 96 }, (_, i) => route((2 * Math.PI * i) / 96)),
+    );
+    track.add(new T.LineLoop(path, new T.LineBasicMaterial({ color: cyan })));
+    for (const x of [-0.75, 0.75]) {
+      const obstacle = new T.Mesh(
+        new T.BoxGeometry(0.65, 0.65, 0.72),
+        new T.MeshPhongMaterial({ color: orange }),
+      );
+      obstacle.position.set(x, 0.325, 0);
+      track.add(obstacle);
+    }
+    scene.add(mount);
+    mount.add(track, model.root);
+  }
+  function update(
+    t: number,
+    yaw: number,
+    pitch: number,
+    load: number,
+    wire: boolean,
+    course: boolean,
+  ) {
+    track.visible = course;
+    if (course) {
+      mount.rotation.set(0.82, yaw, 0);
+      const a = t * 0.58;
+      model.root.position.copy(route(a));
+      model.root.position.y = 0.32;
+      model.root.scale.setScalar(0.29);
+      model.update(
+        t * 5,
+        Math.atan2(2.05 * Math.cos(a), -1.36 * Math.sin(a)) + 0.71,
+        -0.32,
+        load,
+        wire,
+      );
+    } else {
+      mount.rotation.set(0, 0, 0);
+      if (name === "navigen") model.root.position.set(0, -0.24, 0);
+      model.root.scale.setScalar(1);
+      model.update(t, yaw, pitch, load, wire);
+    }
+  }
+  return { scene, camera, update };
+}

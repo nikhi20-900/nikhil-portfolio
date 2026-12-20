@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import { siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -13,7 +15,7 @@ export const metadata: Metadata = {
     "AI Systems",
     "Robotics",
     "Three.js",
-    "React Three Fiber",
+    "Interactive 3D",
     "GSAP",
     "Next.js",
   ],
@@ -21,7 +23,14 @@ export const metadata: Metadata = {
   creator: "Nikhil Chhetri",
   openGraph: {
     type: "website",
-    images: [{ url: "/share/portfolio", width: 1200, height: 630, alt: "Nikhil Chhetri portfolio" }],
+    images: [
+      {
+        url: "/share/portfolio",
+        width: 1200,
+        height: 630,
+        alt: "Nikhil Chhetri portfolio",
+      },
+    ],
     locale: "en_US",
     url: siteUrl,
     siteName: "Nikhil Chhetri Portfolio",
@@ -47,8 +56,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark scroll-smooth">
+    <html
+      lang="en"
+      className={`${GeistSans.variable} ${GeistMono.variable} scroll-smooth`}
+      suppressHydrationWarning
+    >
       <body className="min-h-screen bg-background text-foreground antialiased selection:bg-accent/30 selection:text-white">
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{document.documentElement.dataset.theme=localStorage.getItem('portfolio-theme')||'dark'}catch{}",
+          }}
+        />
         {children}
       </body>
     </html>

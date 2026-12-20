@@ -49,12 +49,14 @@ export function WorkSection() {
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#bdbdb7] sm:text-base">
             Case studies in applied AI, robotics, full-stack development, and cloud infrastructure.
           </p>
+          <Link href="/lab" className="mt-4 inline-flex items-center gap-2 font-mono text-sm text-orange-300 hover:underline">Open engineering playground <ArrowUpRight size={16}/></Link>
         </header>
 
         <div className="grid gap-5 md:grid-cols-2">
           {featuredProjects.map((project, index) => (
             <SpotlightCard
               key={project.slug}
+              maxTilt={1.2}
               className={index === 0 ? "p-6 sm:p-8 md:col-span-full" : "p-6 sm:p-8"}
             >
               <article id={project.slug} className="scroll-mt-24">

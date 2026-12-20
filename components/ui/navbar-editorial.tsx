@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ArrowUpRight, Search } from "lucide-react";
+import { motion, AnimatePresence, useScroll } from "framer-motion";
+import { SunMoon, Menu, X, ArrowUpRight, Search } from "lucide-react";
 import { useLenis } from "@/components/ui/smooth-scroll";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/icons";
 
@@ -15,6 +15,23 @@ const NAV_LINKS = [
 ];
 
 export function NavbarEditorial() {
+  const { scrollYProgress } = useScroll();
+  const themeButton = (
+    <button
+      type="button"
+      aria-label="Toggle light and dark theme"
+      className="rounded-full border border-white/10 p-2"
+      onClick={() => {
+        const html = document.documentElement;
+        html.dataset.theme = html.dataset.theme === "light" ? "dark" : "light";
+        try {
+          localStorage.setItem("portfolio-theme", html.dataset.theme);
+        } catch {}
+      }}
+    >
+      <SunMoon size={16} />
+    </button>
+  );
   const { scrollTo } = useLenis();
   const [activeSection, setActiveSection] = useState("");
   const [scrolled, setScrolled] = useState(false);
@@ -62,7 +79,7 @@ export function NavbarEditorial() {
 
   const openCommandPalette = () => {
     window.dispatchEvent(
-      new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true })
+      new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true }),
     );
   };
 
@@ -70,10 +87,15 @@ export function NavbarEditorial() {
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
         scrolled
-          ? "bg-[#0d0f14]/92 backdrop-blur-md border-b border-white/[0.08] py-3.5 shadow-lg shadow-black/20"
+          ? "bg-[#0d0f14]/80 backdrop-blur-md border-b border-white/[0.08] py-3.5 shadow-lg shadow-black/20"
           : "bg-transparent py-5"
       }`}
     >
+      <motion.div
+        aria-hidden="true"
+        className="absolute bottom-0 inset-x-0 h-[2px] origin-left bg-orange-400"
+        style={{ scaleX: scrollYProgress }}
+      />
       <div className="max-w-6xl mx-auto px-5 sm:px-8 flex items-center justify-between">
         {/* Left: Brand Moniker */}
         <button
@@ -81,7 +103,9 @@ export function NavbarEditorial() {
           className="flex items-center gap-3 text-left group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f97316] rounded-lg p-1"
           aria-label="Nikhil Chhetri - Back to top"
         >
-          <span className="w-2 h-2 rounded-full bg-[#f97316] transition-transform group-hover:scale-125 duration-200" />
+          <span aria-hidden="true" className="monogram">
+            NC
+          </span>
           <div className="flex flex-col">
             <span className="font-bold tracking-tight text-sm sm:text-base text-[#f5f4ef] group-hover:text-[#f97316] transition-colors leading-tight">
               NIKHIL CHHETRI
@@ -94,7 +118,7 @@ export function NavbarEditorial() {
 
         {/* Center/Right: Desktop Navigation Links */}
         <nav
-          className="hidden md:flex items-center gap-6 lg:gap-8 text-xs font-mono"
+          className="hidden lg:flex items-center gap-6 lg:gap-8 text-xs font-mono"
           aria-label="Main Navigation"
         >
           {NAV_LINKS.map((item) => {
@@ -124,7 +148,8 @@ export function NavbarEditorial() {
         </nav>
 
         {/* Far Right: ⌘K Search Pill + External Links */}
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden lg:flex items-center gap-3">
+          {themeButton}
           <button
             onClick={openCommandPalette}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/[0.1] bg-white/[0.03] hover:bg-white/[0.08] hover:border-[#f97316]/50 font-mono text-[11px] text-[#a6a69f] hover:text-[#f5f4ef] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f97316]"
@@ -132,7 +157,9 @@ export function NavbarEditorial() {
           >
             <Search className="w-3.5 h-3.5 text-[#f97316]" />
             <span>Search</span>
-            <kbd className="text-[10px] bg-white/[0.08] px-1.5 py-0.2 rounded text-[#f5f4ef]">⌘K</kbd>
+            <kbd className="text-[10px] bg-white/[0.08] px-1.5 py-0.2 rounded text-[#f5f4ef]">
+              ⌘K
+            </kbd>
           </button>
 
           <a
@@ -157,7 +184,8 @@ export function NavbarEditorial() {
         </div>
 
         {/* Mobile Controls: ⌘K trigger + Hamburger */}
-        <div className="flex md:hidden items-center gap-2">
+        <div className="flex lg:hidden items-center gap-2">
+          {themeButton}
           <button
             onClick={openCommandPalette}
             className="p-2 rounded-full bg-white/[0.05] border border-white/[0.1] text-[#a6a69f] hover:text-[#f5f4ef]"
@@ -172,7 +200,11 @@ export function NavbarEditorial() {
             aria-expanded={mobileMenuOpen}
             className="p-2 text-[#a6a69f] hover:text-[#f5f4ef] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f97316] rounded"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileMenuOpen ? (
+              <X className="w-6 h-6" />
+            ) : (
+              <Menu className="w-6 h-6" />
+            )}
           </button>
         </div>
       </div>
@@ -185,9 +217,12 @@ export function NavbarEditorial() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="md:hidden bg-[#13161e] border-b border-white/[0.08] px-6 py-5 shadow-2xl"
+            className="lg:hidden bg-[#13161e] border-b border-white/[0.08] px-6 py-5 shadow-2xl"
           >
-            <nav className="flex flex-col gap-2 font-mono text-sm" aria-label="Mobile Navigation">
+            <nav
+              className="flex flex-col gap-2 font-mono text-sm"
+              aria-label="Mobile Navigation"
+            >
               {NAV_LINKS.map((item) => (
                 <button
                   key={item.href}

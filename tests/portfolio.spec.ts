@@ -81,3 +81,20 @@ test("featured projects have visuals and the résumé downloads as a PDF", async
   expect(pdf.headers()["content-type"]).toContain("application/pdf");
   expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
 });
+
+test("project galleries, theme and playground work without WebGL", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Toggle light and dark theme" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  const fraud = page.locator("#fraud-investigation-agent");
+  await fraud.getByRole("button", { name: "Dashboard" }).click();
+  await expect(fraud.getByRole("img", {name: /dashboard showing/})).toBeVisible();
+  await page.getByRole("link", { name: /Open engineering playground/ }).click();
+  await expect(page).toHaveURL(/\/lab$/);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: "NAVIGEN" }).click();
+  await expect(page.getByRole("heading", { name: "NAVIGEN" })).toBeVisible();
+  await expect(page.getByRole("img", {name: /Rover concept/})).toBeVisible();
+  await expect(page.getByRole("link", {name: /Read the case study/})).toHaveAttribute("href", "/projects/navigen");
+  await expect(page.locator("canvas")).toHaveCount(0);
+});

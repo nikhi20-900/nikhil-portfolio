@@ -4,7 +4,7 @@ import { SmoothScrollProvider } from "@/components/ui/smooth-scroll";
 import { CustomCursor } from "@/components/ui/custom-cursor";
 import { NavbarEditorial } from "@/components/ui/navbar-editorial";
 import { CommandPalette } from "@/components/ui/command-palette";
-import { Scene3DCanvas } from "@/components/three/canvas-wrapper";
+
 import { HeroSection } from "@/components/sections/hero-section";
 import { WorkSection } from "@/components/sections/work-section";
 import { SkillsSection } from "@/components/sections/skills-section";
@@ -32,8 +32,7 @@ export default function Home() {
         aria-hidden="true"
       />
 
-      {/* Single Persistent 3D R3F Canvas */}
-      <Scene3DCanvas />
+
 
       {/* Persistent Minimal Editorial Top Navigation */}
       <NavbarEditorial />
