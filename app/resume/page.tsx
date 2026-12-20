@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { featuredProjects, projectPath } from "@/lib/projects";
-import { profile } from "@/lib/site";
+import { currentRole, profile } from "@/lib/site";
 import { PrintButton } from "./print-button";
 
 export const metadata: Metadata = {
@@ -34,6 +34,12 @@ export default function ResumePage() {
             <a href={profile.github} className="underline">GitHub</a>
             <a href={profile.linkedin} className="underline">LinkedIn</a>
           </address>
+          <section className="mt-6 break-inside-avoid border-t border-black/20 pt-4">
+            <h2 className="text-lg font-bold">Experience</h2>
+            <h3 className="mt-2 font-bold">{currentRole.title}</h3>
+            <p className="text-sm">{currentRole.organization}</p>
+            <p className="text-sm">{currentRole.category} · {currentRole.location} · {currentRole.year}</p>
+          </section>
           <section className="mt-7 border-t border-black/20 pt-4">
             <h2 className="text-lg font-bold">Selected projects</h2>
             <ul className="mt-3 space-y-4 print:space-y-2">

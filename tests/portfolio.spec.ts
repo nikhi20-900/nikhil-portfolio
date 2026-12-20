@@ -98,3 +98,14 @@ test("project galleries, theme and playground work without WebGL", async ({ page
   await expect(page.getByRole("link", {name: /Read the case study/})).toHaveAttribute("href", "/projects/navigen");
   await expect(page.locator("canvas")).toHaveCount(0);
 });
+
+test("the current AI engineering internship appears on the timeline and résumé", async ({ page }) => {
+  for (const path of ["/", "/resume"]) {
+    await page.goto(path);
+    const area = page.locator(path === "/" ? "#experience" : "main");
+    await expect(area.getByRole("heading", { name: "AI Engineer", exact: true })).toBeVisible();
+    await expect(area).toContainText(/Imaginext Innovations Private Limited/i);
+    await expect(area).toContainText(/Internship/i);
+    await expect(area).toContainText("Dec 2026 – Present");
+  }
+});

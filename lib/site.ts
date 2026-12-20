@@ -6,3 +6,11 @@ export const profile = {
   linkedin: "https://www.linkedin.com/in/nikhil-chhetri-115747284/",
   location: "Bangalore, India",
 };
+
+export const currentRole = {
+  title: "AI Engineer",
+  organization: "Imaginext Innovations Private Limited",
+  category: "Internship",
+  location: "Remote",
+  year: "Dec 2026 – Present",
+} as const;
