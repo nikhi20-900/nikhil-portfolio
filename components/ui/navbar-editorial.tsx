@@ -9,8 +9,8 @@ import { GithubIcon, LinkedinIcon } from "@/components/ui/icons";
 const NAV_LINKS = [
   { label: "Work", href: "#selected-work" },
   { label: "Capabilities", href: "#capabilities" },
-  { label: "About", href: "#about" },
   { label: "Journey", href: "#experience" },
+  { label: "About", href: "#about" },
   { label: "Contact", href: "#contact" },
 ];
 

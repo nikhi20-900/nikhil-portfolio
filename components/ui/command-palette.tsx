@@ -104,25 +104,25 @@ export function CommandPalette() {
       },
     },
     {
-      id: "nav-about",
-      category: "NAVIGATE",
-      title: "03 // ABOUT & PHILOSOPHY",
-      subtitle: "First principles, DSU BCA foundation, engineering values",
-      icon: Compass,
-      action: () => {
-        closePalette();
-        scrollTo("#about");
-      },
-    },
-    {
       id: "nav-experience",
       category: "NAVIGATE",
-      title: "04 // EXPERIENCE & JOURNEY",
+      title: "03 // EXPERIENCE & JOURNEY",
       subtitle: "Hackathons, academics, and system milestones",
       icon: Compass,
       action: () => {
         closePalette();
         scrollTo("#experience");
+      },
+    },
+    {
+      id: "nav-about",
+      category: "NAVIGATE",
+      title: "04 // ABOUT ME",
+      subtitle: "My background and engineering interests",
+      icon: Compass,
+      action: () => {
+        closePalette();
+        scrollTo("#about");
       },
     },
     {

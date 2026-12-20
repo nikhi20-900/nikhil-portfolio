@@ -22,11 +22,12 @@ export default function ResumePage() {
       <div className="mx-auto max-w-3xl">
         <nav aria-label="Résumé actions" className="mb-8 flex flex-wrap items-center justify-between gap-4 text-sm print:hidden">
           <Link href="/" className="font-semibold text-[#f97316] hover:underline">Back to portfolio</Link>
+          <a href="/Nikhil-Chhetri-Resume.pdf" download className="rounded-full bg-[#f5f4ef] px-4 py-2 font-semibold text-black hover:bg-white">Download résumé PDF</a>
           <PrintButton />
         </nav>
         <div className="rounded-2xl bg-[#f5f4ef] p-6 text-[#17191e] sm:p-10 print:rounded-none print:bg-white print:p-0 print:text-black">
           <h1 className="text-4xl font-black tracking-tight">{profile.name}</h1>
-          <p className="mt-2 text-lg font-semibold">Software engineering · Applied AI · Infrastructure</p>
+          <p className="mt-2 text-lg font-semibold">Full-stack engineering · Applied AI · Robotics</p>
           <address className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm not-italic">
             <span>{profile.location}</span>
             <a href={`mailto:${profile.email}`} className="underline">{profile.email}</a>
@@ -35,19 +36,19 @@ export default function ResumePage() {
           </address>
           <section className="mt-7 border-t border-black/20 pt-4">
             <h2 className="text-lg font-bold">Selected projects</h2>
-            <ul className="mt-3 space-y-4">
+            <ul className="mt-3 space-y-4 print:space-y-2">
               {featuredProjects.map((project) => (
                 <li key={project.slug} className="break-inside-avoid">
                   <h3 className="font-bold"><Link href={projectPath(project.slug)} className="underline">{project.title}</Link></h3>
-                  <p className="text-sm leading-relaxed">{project.summary}</p>
-                  <p className="text-sm leading-relaxed">{project.evidence}</p>
+                  <p className="text-sm leading-relaxed print:leading-snug">{project.summary}</p>
+                  <p className="text-sm leading-relaxed print:leading-snug">{project.evidence}</p>
                 </li>
               ))}
             </ul>
           </section>
           <section className="mt-6 break-inside-avoid border-t border-black/20 pt-4">
             <h2 className="text-lg font-bold">Technical skills</h2>
-            <p className="mt-2 text-sm leading-relaxed">Python, TypeScript, React, Next.js, FastAPI, Node.js, PostgreSQL, scikit-learn, Kubernetes, Docker, Prometheus</p>
+            <p className="mt-2 text-sm leading-relaxed print:leading-snug">Python, TypeScript, React, Next.js, FastAPI, Node.js, PostgreSQL, scikit-learn, Kubernetes, Docker, Prometheus, ROS 2, OpenCV</p>
           </section>
           <section className="mt-6 break-inside-avoid border-t border-black/20 pt-4">
             <h2 className="text-lg font-bold">Education</h2>
