@@ -1,5 +1,6 @@
 "use client";
 
+import {Tour} from "../journey";
 import { Viewer } from "@/components/three/viewer";
 import Link from "next/link";
 import { ArrowDown, Compass, ShieldCheck, Cpu, Mail } from "lucide-react";
@@ -30,9 +31,9 @@ export function HeroSection() {
 
           {/* Headline — deliberate line breaks, strong editorial weight */}
           <div className="mb-6 max-w-4xl text-balance">
-            <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-[clamp(3.4rem,5vw,4.6rem)] font-black tracking-tight text-[#f5f4ef] leading-[1.05]">
-              I build systems that{" "}
-              <span className="hero-accent">think, see and act.</span>
+            <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-[clamp(3.2rem,4.45vw,4rem)] font-black tracking-tight text-[#f5f4ef] leading-[1.05]">
+              I build AI agents,{" "}
+              <span className="hero-accent">autonomous robots and scalable software.</span>
             </h1>
           </div>
 
@@ -81,11 +82,11 @@ export function HeroSection() {
             </a>
           </div>
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium">
-            <Link className="text-orange-300 hover:underline" href="/lab">Try interactive demos →</Link>
+            <Link className="text-orange-300 hover:underline" href="/lab">AI &amp; Robotics Lab →</Link><Tour/>
             <Link className="underline underline-offset-4" href="/recruiter">Recruiter view</Link>
           </div>
         </div>
-        <div>
+        <div className="rover-spot" onPointerMove={e=>{const b=e.currentTarget.getBoundingClientRect();e.currentTarget.style.setProperty("--light-x",(e.clientX-b.left)+"px");e.currentTarget.style.setProperty("--light-y",(e.clientY-b.top)+"px")}}>
           <Viewer name="navigen" hero />
           <Link
             className="mx-auto mt-2 block w-fit font-mono text-xs text-[#a6a69f] hover:underline"
@@ -100,15 +101,15 @@ export function HeroSection() {
       <div className="max-w-6xl mx-auto w-full pt-6 border-t divider-subtle grid grid-cols-2 sm:grid-cols-4 gap-x-2 gap-y-4 font-mono text-[11px] text-[#c6c6c0]">
         <div className="flex items-center gap-2">
           <Compass className="w-3.5 h-3.5 text-[#f97316]" />
-          <span>ROVERS · ROS 2</span>
+          <span>SIH 2025 · ROVER DEMO</span>
         </div>
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-3.5 h-3.5 text-[#84a98c]" />
-          <span>GRAPH AI</span>
+          <span>6 FRAUD DETECTORS</span>
         </div>
         <div className="flex items-center gap-2">
           <Cpu className="w-3.5 h-3.5 text-[#f97316]" />
-          <span>NEXT.JS · FASTAPI</span>
+          <span>1 → 5 PODS · LOCAL TEST</span>
         </div>
         <div className="flex items-center sm:justify-end sm:text-right text-[#c6c6c0]/80">
           <span>BANGALORE, IN</span>

@@ -70,7 +70,13 @@ type Recognition = {
   onend: () => void;
   lang: string;
 };
-export function Voice({ write }: { write: (s: string) => void }) {
+export function Voice({
+  write,
+  hi,
+}: {
+  hi: boolean;
+  write: (s: string) => void;
+}) {
   const [active, start] = useState<Recognition | null>(null),
     [note, say] = useState("");
   useEffect(() => () => active?.abort(), [active]);
@@ -86,7 +92,7 @@ export function Voice({ write }: { write: (s: string) => void }) {
     }
     try {
       const r = new R();
-      r.lang = "en-IN";
+      r.lang = hi ? "hi-IN" : "en-IN";
       r.onresult = (e) => {
         write(e.results[0][0].transcript.slice(0, 300));
         say("Review your question before sending.");

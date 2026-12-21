@@ -2,11 +2,15 @@
 import { useEffect, useRef, useState } from "react";
 import * as T from "three";
 export default function Driver({
+  weather,
+  goal,
   scan,
   position,
   heading,
   rocks,
 }: {
+  weather: string;
+  goal: number;
   scan: boolean;
   position: number;
   heading: number;
@@ -29,11 +33,22 @@ export default function Driver({
     }
     const scene = new T.Scene(),
       camera = new T.PerspectiveCamera(69, 1.7, 0.025, 50);
-    scene.background = new T.Color(0xe7b18b);
-    scene.fog = new T.FogExp2(0xe4a67e, 0.083);
-    const sun = new T.DirectionalLight(0xffe7bf, 2.65);
+    const night = weather === "Night",
+      dust = weather === "Dust storm";
+    const sky = night ? 0x111c34 : dust ? 0xc37645 : 0xe7b18b;
+    scene.background = new T.Color(sky);
+    scene.fog = new T.FogExp2(sky, dust ? 0.43 : 0.083);
+    const sun = new T.DirectionalLight(
+      night ? 0x819ee8 : 0xffe7bf,
+      night ? 0.6 : 2.65,
+    );
     sun.position.set(-4, 7, 5);
-    scene.add(new T.HemisphereLight(0xeaf9ff, 0x896745, 1.65), sun);
+    scene.add(
+      new T.HemisphereLight(0xeaf9ff, 0x896745, night ? 0.32 : 1.65),
+      sun,
+    );
+    const lamp = new T.PointLight(0xffdaa1, night ? 5 : 0, 4);
+    scene.add(lamp);
     const terrain = new T.PlaneGeometry(46, 46, 100, 100);
     const v = terrain.attributes.position;
     for (let i = 0; i < v.count; i++) {
@@ -88,8 +103,8 @@ export default function Driver({
       mesh(new T.CylinderGeometry(0.024, 0.036, 0.42), 0xf5741d, x, 0.18, z);
       mesh(new T.CylinderGeometry(0.026, 0.026, 0.08), 0xffffff, x, 0.32, z);
     }
-    mesh(new T.CylinderGeometry(0.036, 0.036, 1.4), 0x30343b, 8, 0.7, 0);
-    mesh(new T.BoxGeometry(0.48, 0.31, 0.05), 0xff6616, 8, 1.26, 0);
+    mesh(new T.CylinderGeometry(0.036, 0.036, 1.4), 0x30343b, goal, 0.7, 0);
+    mesh(new T.BoxGeometry(0.48, 0.31, 0.05), 0xff6616, goal, 1.26, 0);
     for (let i = 0; i < 42; i++) {
       const r = mesh(
         new T.IcosahedronGeometry(0.025 + (i % 4) * 0.012),
@@ -165,6 +180,7 @@ export default function Driver({
           0.23,
           camera.position.z - Math.cos(angle),
         );
+        lamp.position.copy(camera.position);
         renderer.render(scene, camera);
         if (u < 1) frame = requestAnimationFrame(render);
       }
@@ -174,6 +190,7 @@ export default function Driver({
       renderer.setSize(el.clientWidth, el.clientHeight);
       camera.aspect = el.clientWidth / el.clientHeight;
       camera.updateProjectionMatrix();
+      lamp.position.copy(camera.position);
       renderer.render(scene, camera);
     };
     resize();
@@ -194,10 +211,10 @@ export default function Driver({
       renderer.dispose();
       renderer.forceContextLoss();
     };
-  }, [rocks, scan]);
+  }, [rocks, scan, weather, goal]);
   useEffect(() => {
     draw.current(position, heading);
-  }, [position, heading, scan]);
+  }, [position, heading, scan, rocks, weather, goal]);
   return (
     <div
       ref={host}

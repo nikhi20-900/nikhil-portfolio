@@ -211,3 +211,50 @@ test("role priority, preferences, guide benchmark and autonomous navigation",asy
  await expect(page.getByText(/Shortest path · .* moves/)).toBeVisible();
  await expect(page.getByText(/Beacon reached!/)).toBeVisible({timeout:15000});
 });
+
+test("AI experiments and the Hindi guide work on mobile",async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("/lab?project=ai");
+ const button=(name:string)=>page.getByRole("button",{name,exact:true});
+ await expect(page.getByText(/50.0% · Pass/)).toBeVisible();
+ await page.getByRole("slider").first().fill("100");
+ await expect(page.getByText(/88.1% · Flag/)).toBeVisible();
+ await button("Embeddings").click();
+ await page.getByLabel("Phrase B").fill("rover camera navigation");
+ await expect(page.getByRole("heading",{name:"1.000"})).toBeVisible();
+ await button("RAG pipeline").click();
+ await button("Compose").click();
+ await expect(page.getByRole("link",{name:/Inspect source/})).toHaveAttribute("href","/projects/navigen");
+ await button("Token costs").click();
+ await expect(page.getByText("$2.0000")).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+ await button("Ask Nikhil AI").click();await button("हिन्दी").click();
+ await page.getByRole("button",{name:/रोवर के बारे/}).click();
+ await expect(page.getByText(/नेविगेशन का नेतृत्व/)).toBeVisible();
+});
+test("obstacle editing, parking, replay and restoration",async({page})=>{
+ await page.goto("/lab?project=navigen");
+ const click=(name:string)=>page.getByRole("button",{name,exact:true}).click();
+ await click("Edit obstacles");
+ await page.getByRole("button",{name:/Tile 46 /}).click();
+ await click("Finish editing");
+ await click("Drive up");
+ await expect(page.getByText(/Obstacle detected/)).toBeVisible();
+ await click("Restore map");await click("Drive up");await click("Replay mission");
+ await expect(page.getByText(/Replay complete/)).toBeVisible();
+ await click("Parking challenge");await click("Autopilot");
+ await expect(page.getByText(/Parked in the bay/)).toBeVisible({timeout:16000});
+});
+test("homepage tour and downloadable evidence",async({page,request})=>{
+ await page.goto("/");
+ await page.getByRole("button",{name:"30-second tour"}).click();
+ const dialog=page.getByRole("dialog",{name:"Portfolio tour"});
+ await dialog.getByRole("button",{name:"2",exact:true}).click();
+ await expect(dialog.getByRole("link")).toHaveAttribute("href","/lab?project=navigen");
+ await page.goto("/projects/meeting-mind");
+ await page.getByRole("button",{name:"Simple baseline"}).click();
+ await expect(page.getByText(/Automatic task creation/)).toBeVisible();
+ const url=await page.getByRole("link",{name:/Get PDF/}).getAttribute("href");
+ const pdf=await request.get(url!);
+ expect(pdf.headers()["content-type"]).toContain("application/pdf");
+});
