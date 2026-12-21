@@ -179,3 +179,35 @@ test("mobile project comparison, QR and architecture fit without WebGL",async({p
  await expect(page.getByText("Motor update",{exact:true})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test("hiring studio matches evidence and drafts interview requests",async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto("/studio");
+ await page.getByRole("button",{name:"Try sample role"}).click();
+ await expect(page.getByText("3 of 4 recognized tools in project stacks")).toBeVisible();
+ await expect(page.getByText(/Ask about · AWS/)).toBeVisible();
+ await page.getByRole("button",{name:"Generate interview brief"}).click();
+ await expect(page.getByText(/separate risk scoring/)).toBeVisible();
+ await page.locator('input[type=datetime-local]').fill("2099-04-20T12:00");
+ await expect(page.getByRole("link",{name:/Draft interview/})).toHaveAttribute("href",/^mailto:/);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+ await page.goto("/projects/phishing-url-detection");
+ await page.getByRole("button",{name:"External URLs"}).click();
+ await expect(page.getByText("55.014% accuracy")).toBeVisible();
+ await expect(page.getByRole("link",{name:/Download case study/})).toHaveAttribute("download",/\.txt$/);
+});
+
+test("role priority, preferences, guide benchmark and autonomous navigation",async({page})=>{
+ await page.goto("/");
+ await page.locator("#selected-work").getByRole("button",{name:"Robotics",exact:true}).click();
+ await expect(page.getByRole("heading",{level:3}).first()).toHaveText("NAVIGEN");
+ await page.goto("/explore");
+ await page.getByRole("button",{name:"lightweight",exact:true}).click();
+ await page.getByRole("button",{name:"Run benchmark"}).click();
+ await expect(page.getByText(/Portfolio assistant · .*correct/)).toBeVisible();
+ await page.goto("/lab?project=navigen");
+ await expect(page.locator("html")).toHaveAttribute("data-mode","lightweight");
+ await page.getByRole("button",{name:"Autopilot",exact:true}).click();
+ await expect(page.getByText(/Shortest path · .* moves/)).toBeVisible();
+ await expect(page.getByText(/Beacon reached!/)).toBeVisible({timeout:15000});
+});

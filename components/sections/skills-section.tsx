@@ -1,3 +1,4 @@
+import {SkillMap} from "../studio";
 import React from "react";
 import { Bot, Network, Code, Server, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
@@ -102,7 +103,7 @@ export function SkillsSection() {
         <nav aria-label="Explore technical domains" className="constellation">
           {CAPABILITY_GROUPS.map(group=><a key={group.number} href={"#domain-"+group.number}>{group.title.split(" &")[0]}</a>)}
         </nav>
-        {/* 4 Clean Capability Groups */}
+        <SkillMap/>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
           {CAPABILITY_GROUPS.map((group) => {
             const Icon = group.icon;

@@ -1,4 +1,5 @@
 import {Architecture} from "@/components/architecture";
+import {Evidence} from "@/components/evidence";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -78,7 +79,7 @@ export default async function ProjectPage({ params }: Props) {
         <div className="grid gap-8">
           <Architecture slug={project.slug}/>
           <ProjectScreenshot project={project} sizes="(min-width: 1024px) 960px, 90vw" />
-          <ProjectDetails project={project} />
+          <ProjectDetails project={project} /><Evidence project={project}/>
         </div>
       </article>
     </main>

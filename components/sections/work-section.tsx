@@ -11,6 +11,10 @@ import { featuredProjects, projects, projectPath, type Project } from "@/lib/pro
 const actionClass = "inline-flex items-center gap-1.5 rounded-sm font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f97316]";
 
 export function WorkSection() {
+  const [focus,focusOn]=useState("All");
+  const priority:Record<string,string[]>={"AI Engineering":["fraud-investigation-agent","phishing-url-detection","meeting-mind"],Robotics:["navigen"],"Full Stack":["meeting-mind","fraud-investigation-agent","scaling-lunch-rush"]};
+  const order=priority[focus]||[];
+  const rank=(p:Project)=>order.includes(p.slug)?order.indexOf(p.slug):10;
   const [activeProject, setActiveProject] = useState<Project | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const firstCloseRef = useRef<HTMLButtonElement>(null);
@@ -51,10 +55,11 @@ export function WorkSection() {
           </p>
           <Link href="/lab" className="mt-4 inline-flex items-center gap-2 font-mono text-sm text-orange-300 hover:underline">Open engineering playground <ArrowUpRight size={16}/></Link>
           <Link href="/compare" className="ml-4 text-sm underline">Compare projects</Link>
-        </header>
+        <div className="choices mt-5" aria-label="Prioritize work by role">{["All",...Object.keys(priority)].map(role=><button key={role} aria-pressed={role===focus} onClick={()=>focusOn(role)}>{role}</button>)}</div>
+          <p className="text-sm" aria-live="polite">{focus==="All"?"Showing all featured projects":focus+" projects first"} · <Link href="/studio" className="underline">Match a job description ↗</Link></p></header>
 
         <div className="grid gap-5 md:grid-cols-2">
-          {featuredProjects.map((project, index) => (
+          {[...featuredProjects].sort((a,b)=>rank(a)-rank(b)).map((project, index) => (
             <SpotlightCard
               key={project.slug}
               maxTilt={1.2}

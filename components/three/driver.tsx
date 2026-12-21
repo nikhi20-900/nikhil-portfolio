@@ -2,10 +2,12 @@
 import { useEffect, useRef, useState } from "react";
 import * as T from "three";
 export default function Driver({
+  scan,
   position,
   heading,
   rocks,
 }: {
+  scan: boolean;
   position: number;
   heading: number;
   rocks: number[];
@@ -27,8 +29,8 @@ export default function Driver({
     }
     const scene = new T.Scene(),
       camera = new T.PerspectiveCamera(69, 1.7, 0.025, 50);
-    scene.background = new T.Color(0x96c2d2);
-    scene.fog = new T.FogExp2(0xc8d7db, 0.083);
+    scene.background = new T.Color(0xe7b18b);
+    scene.fog = new T.FogExp2(0xe4a67e, 0.083);
     const sun = new T.DirectionalLight(0xffe7bf, 2.65);
     sun.position.set(-4, 7, 5);
     scene.add(new T.HemisphereLight(0xeaf9ff, 0x896745, 1.65), sun);
@@ -47,7 +49,7 @@ export default function Driver({
     }
     const ground = new T.Mesh(
       terrain,
-      new T.MeshStandardMaterial({ color: 0xa48969, flatShading: true }),
+      new T.MeshStandardMaterial({ color: 0xb9613f, flatShading: true }),
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.set(4, -0.035, 3);
@@ -67,14 +69,16 @@ export default function Driver({
       scene.add(m);
       return m;
     }
+    const obstacles: T.Mesh[] = [];
     for (const i of rocks) {
       const rock = mesh(
         new T.DodecahedronGeometry(0.51, 0),
-        0x645c56,
+        0x723f32,
         i % 9,
         0.12,
         Math.floor(i / 9),
       );
+      obstacles.push(rock);
       rock.rotation.set(i * 0.8, i, 0);
       rock.scale.y = 1.2;
     }
@@ -101,12 +105,70 @@ export default function Driver({
     scene.add(grid);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     el.append(renderer.domElement);
+    scene.updateMatrixWorld(true);
+    const laser = new T.Raycaster(),
+      points = new T.BufferGeometry();
+    const cloud = new T.Points(
+      points,
+      new T.PointsMaterial({ color: 0x30ffff, size: 0.026, depthTest: false }),
+    );
+    cloud.renderOrder = 5;
+    if (scan) scene.add(cloud);
+    let frame = 0,
+      first = true,
+      angle = 0;
     draw.current = (cell, dir) => {
       const x = cell % 9,
         z = Math.floor(cell / 9);
-      camera.position.set(x, 0.47, z);
-      camera.lookAt(x + Math.sin(dir), 0.23, z - Math.cos(dir));
-      renderer.render(scene, camera);
+      cancelAnimationFrame(frame);
+      const destination = new T.Vector3(x, 0.47, z);
+      if (scan) {
+        const hits: number[] = [];
+        for (let a = 0; a < 160; a++)
+          for (let h = -5; h <= 6; h++) {
+            laser.set(
+              destination,
+              new T.Vector3(
+                Math.sin((a * Math.PI) / 80),
+                h * 0.055,
+                Math.cos((a * Math.PI) / 80),
+              ).normalize(),
+            );
+            const hit = laser.intersectObjects(obstacles, false)[0];
+            if (hit && hit.point.y > 0 && hit.distance < 5)
+              hits.push(...hit.point.toArray());
+          }
+        points.dispose();
+        points.setAttribute("position", new T.Float32BufferAttribute(hits, 3));
+        points.setDrawRange(0, hits.length / 3);
+        points.computeBoundingSphere();
+      }
+      const from = camera.position.clone(),
+        initial = angle,
+        delta = Math.atan2(Math.sin(dir - angle), Math.cos(dir - angle));
+      const start = performance.now(),
+        instant =
+          first ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches ||
+          ["lightweight", "reduced motion"].includes(
+            document.documentElement.dataset.mode || "",
+          );
+      first = false;
+      function render(now: number) {
+        const u = instant ? 1 : Math.min(1, Math.max(0, (now - start) / 440)),
+          v = u * u * (3 - 2 * u);
+        angle = initial + delta * v;
+        camera.position.lerpVectors(from, destination, v);
+        camera.position.y += Math.sin(v * Math.PI * 2) * 0.018;
+        camera.lookAt(
+          camera.position.x + Math.sin(angle),
+          0.23,
+          camera.position.z - Math.cos(angle),
+        );
+        renderer.render(scene, camera);
+        if (u < 1) frame = requestAnimationFrame(render);
+      }
+      render(start);
     };
     const resize = () => {
       renderer.setSize(el.clientWidth, el.clientHeight);
@@ -118,6 +180,9 @@ export default function Driver({
     const observer = new ResizeObserver(resize);
     observer.observe(el);
     return () => {
+      cancelAnimationFrame(frame);
+      cloud.material.dispose();
+      points.dispose();
       observer.disconnect();
       renderer.domElement.remove();
       scene.traverse((o) => {
@@ -129,10 +194,10 @@ export default function Driver({
       renderer.dispose();
       renderer.forceContextLoss();
     };
-  }, [rocks]);
+  }, [rocks, scan]);
   useEffect(() => {
     draw.current(position, heading);
-  }, [position, heading]);
+  }, [position, heading, scan]);
   return (
     <div
       ref={host}

@@ -18,6 +18,8 @@ export function makeModel(name: SceneName) {
   const root = new T.Group();
   const materials = new Map<number, T.MeshStandardMaterial>();
   const moving: T.Group[] = [];
+  const suspension: { axle: T.Mesh; coil: T.Mesh; velocity: number }[] = [];
+  let lastTime = 0;
   const blocks: T.Group[] = [];
   const lamps = new T.Group();
   root.add(lamps);
@@ -122,8 +124,8 @@ export function makeModel(name: SceneName) {
       const guard = box([0.1, 0.22, 1.05], 0x384557, [side * 0.81, -0.04, 0]);
       guard.rotation.z = side * 0.1;
       for (const z of [-1.02, 1.02]) {
-        cylinder(0.095, 0.95, aluminum, [side * 0.85, -0.43, z]).rotation.z =
-          Math.PI / 2;
+        const axle = cylinder(0.095, 0.95, aluminum, [side * 0.85, -0.43, z]);
+        axle.rotation.z = Math.PI / 2;
         const spring = new T.CatmullRomCurve3(
           Array.from(
             { length: 65 },
@@ -135,7 +137,7 @@ export function makeModel(name: SceneName) {
               ),
           ),
         );
-        part(
+        const coil = part(
           new T.TubeGeometry(spring, 72, 0.022, 6, false),
           orange,
           [0, 0, 0],
@@ -144,6 +146,7 @@ export function makeModel(name: SceneName) {
         wheel.position.set(side * 1.14, -0.43, z);
         root.add(wheel);
         moving.push(wheel);
+        suspension.push({ axle, coil, velocity: 0 });
         const sidewall = part(
           new T.TorusGeometry(0.51, 0.09, 10, 40),
           rubber,
@@ -331,10 +334,39 @@ export function makeModel(name: SceneName) {
   const tilt =
     name === "navigen" ? 0.32 : name === "scaling-lunch-rush" ? 0.55 : 0.12;
   root.rotation.order = "YXZ";
-  function update(t: number, yaw = 0, pitch = 0, load = 5, wire = false) {
+  function update(
+    t: number,
+    yaw = 0,
+    pitch = 0,
+    load = 5,
+    wire = false,
+    distance?: number,
+  ) {
     root.rotation.set(0, angle + yaw, 0);
     root.rotateOnWorldAxis(new T.Vector3(1, 0, 0), tilt + pitch);
-    moving.forEach((w) => (w.rotation.x = t * 0.63));
+    const dt = Math.min(0.05, Math.max(0, t - lastTime));
+    lastTime = t;
+    moving.forEach((w, i) => {
+      const s = suspension[i];
+      w.rotation.x = distance === undefined ? t * 0.63 : distance / 0.6;
+      const surface =
+        distance === undefined
+          ? 0
+          : 0.07 *
+            Math.sin((distance + w.position.z) * 2.2 + w.position.x * 0.5);
+      if (distance === undefined) {
+        w.position.y = -0.43;
+        s.velocity = 0;
+      }
+      for (let j = 0; j < 5; j++) {
+        s.velocity +=
+          (((surface - 0.43 - w.position.y) * 180 - 17 * s.velocity) * dt) / 5;
+        w.position.y += (s.velocity * dt) / 5;
+      }
+      s.axle.position.y = w.position.y;
+      s.coil.scale.y = (0.58 - (w.position.y + 0.43)) / 0.58;
+      s.coil.position.y = 0.14 * (1 - s.coil.scale.y);
+    });
     scanner.rotation.y = Math.sin(t * 1.25) * 0.36;
     if (name === "meeting-mind")
       blocks.forEach((g, i) => {
@@ -452,11 +484,12 @@ export function studio(name: SceneName) {
       model.root.position.y = 0.32;
       model.root.scale.setScalar(0.29);
       model.update(
-        t * 5,
+        t,
         Math.atan2(2.05 * Math.cos(a), -1.36 * Math.sin(a)) + 0.71,
         -0.32,
         load,
         wire,
+        (1.72 * a + 0.17 * Math.sin(2 * a)) / 0.29,
       );
     } else {
       mount.rotation.set(0, 0, 0);
