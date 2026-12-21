@@ -85,11 +85,15 @@ export function Evidence({ project: p }: { project: Project }) {
         </>
       )}
       <p>
+        <a download href={"/case-studies/" + p.slug + ".pdf"}>
+          Get PDF ↓
+        </a>
+        {" · "}
         <a
           download={p.slug + "-case-study.txt"}
           href={"data:text/plain;charset=utf-8," + encodeURIComponent(text)}
         >
-          Download case study ↓
+          Download case study · text ↓
         </a>
       </p>
     </section>

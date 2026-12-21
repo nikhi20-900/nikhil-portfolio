@@ -20,7 +20,7 @@ export function Architecture({ slug }: { slug: string }) {
   }
   const [title, detail, payload] = steps[index];
   return (
-    <section id="architecture" className="blueprint scroll-mt-24">
+    <section id="architecture" className="arch9 blueprint scroll-mt-24">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <h2 className="text-xl font-bold">System architecture</h2>
         <button

@@ -1,3 +1,5 @@
+import {milestones} from "@/lib/milestones";
+import {projects} from "@/lib/projects";
 import Link from "next/link";
 import { Activity } from "@/components/activity";
 import { profile } from "@/lib/site";
@@ -136,6 +138,6 @@ export default async function ActivityPage() {
           {process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7)}
         </p>
       </section>
-    </main>
+    <section className="blueprint my-6"><h2>Selected contributions</h2>{projects.filter(p=>milestones[p.slug]).map(p=>{const [date,title,url]=milestones[p.slug].events[0];return <p key={p.slug}><small>{date} · {p.title}</small><br/><a href={url}>{title} ↗</a></p>})}</section></main>
   );
 }

@@ -1,4 +1,5 @@
 import {Architecture} from "@/components/architecture";
+import {Journey} from "@/components/journey";
 import {Evidence} from "@/components/evidence";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -50,7 +51,7 @@ export default async function ProjectPage({ params }: Props) {
         </Link>
       </nav>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({"@context":"https://schema.org","@type":"CreativeWork",name:project.title,url:siteUrl+projectPath(project.slug),description:project.summary,keywords:project.stack,author:{"@type":"Person","@id":siteUrl+"/#nikhil",name:profile.name},image:siteUrl+"/share/"+project.slug})}}/>
-      <article>
+      <article className="case9">
         <header className="mb-10 mt-10">
           <p className="text-sm font-semibold text-[#f97316]">{project.category} · {project.status}</p>
           <h1 className="mt-3 max-w-4xl text-4xl font-black tracking-tight sm:text-6xl">{project.title}</h1>
@@ -79,7 +80,7 @@ export default async function ProjectPage({ params }: Props) {
         <div className="grid gap-8">
           <Architecture slug={project.slug}/>
           <ProjectScreenshot project={project} sizes="(min-width: 1024px) 960px, 90vw" />
-          <ProjectDetails project={project} /><Evidence project={project}/>
+          <ProjectDetails project={project} /><Evidence project={project}/><Journey p={project}/>
         </div>
       </article>
     </main>

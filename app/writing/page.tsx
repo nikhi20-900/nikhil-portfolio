@@ -3,9 +3,11 @@ import { findProject, projectPath } from "@/lib/projects";
 export const metadata = {
   title: "Engineering notes | Nikhil Chhetri",
   description:
-    "Four short field notes on graph investigations, URL classifiers, Kubernetes scaling and rover navigation.",
+    "Field notes on graph investigations, URL classifiers, Kubernetes scaling and rover navigation.",
 };
 const notes = [
+ ["meeting-mind","Why a meeting summary needs a review step","Imagine that Monday’s notes say to ship on Friday. Wednesday’s transcript says the release is on hold. Extracting both as independent tasks would give the team conflicting instructions.","MeetingMind separates suggestions from accepted work. A reviewer can compare a new item with earlier decisions before approving it. A useful evaluation would track how often reviewers correct or reject a suggestion, alongside extraction quality."],
+ ["portfolio-lab","Why two planners can agree on distance","On a four-direction grid, Dijkstra expands cells in order of travel cost. A* adds the remaining horizontal and vertical distance to the goal. With unit steps that estimate never exceeds the true cost, even when an obstacle forces a detour.","Try blocking a direct route in mission control. Both methods still find a shortest route when one exists. The number of cells they inspect can differ. The counter measures search work on this map, not execution time or the physical rover’s performance."],
   [
     "fraud-investigation-agent",
     "Why I separated risk from uncertainty",
@@ -49,13 +51,13 @@ export default function Notes() {
           id={slug}
           className="mt-12 pt-7 border-t divider-subtle"
         >
-          <span className="demo-kicker">{findProject(slug)?.title}</span>
+          <span className="demo-kicker">{findProject(slug)?.title??"Mission control"}</span>
           <h2>{title}</h2>
           {body.map((p) => (
             <p key={p}>{p}</p>
           ))}
-          <Link href={projectPath(slug)}>Case study ↗</Link> ·{" "}
-          <Link href={"/lab?project=" + slug}>Try the example ↗</Link>
+          <Link href={projectPath(slug==="portfolio-lab"?"navigen":slug)}>Case study ↗</Link> ·{" "}
+          <Link href={"/lab?project=" + (slug==="portfolio-lab"?"navigen":slug)}>Try the example ↗</Link>
         </article>
       ))}
     </main>

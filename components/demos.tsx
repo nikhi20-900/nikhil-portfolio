@@ -1,4 +1,5 @@
 "use client";
+import { plan } from "@/lib/planner";
 import dynamic from "next/dynamic";
 const Driver = dynamic(() => import("./three/driver"), { ssr: false });
 import { useEffect, useState } from "react";
@@ -220,48 +221,46 @@ const moves = [
   ["ArrowDown", 0, 1, ArrowDown],
   ["ArrowRight", 1, 0, ArrowRight],
 ] as const;
-const rocks = [
+const initialRocks = [
   10, 11, 12, 14, 19, 23, 28, 30, 31, 32, 34, 39, 43, 46, 47, 48, 50, 51, 52,
 ];
-// Breadth-first search gives a shortest path on this equal-cost grid.
-function plan(origin: number) {
-  const queue = [[origin]],
-    seen = new Set([origin]);
-  for (const path of queue) {
-    const cell = path[path.length - 1];
-    if (cell === 8) return path.slice(1);
-    for (const [, dx, dy] of moves) {
-      const x = (cell % 9) + dx,
-        y = Math.floor(cell / 9) + dy,
-        next = x + 9 * y;
-      if (
-        x < 0 ||
-        x > 8 ||
-        y < 0 ||
-        y > 6 ||
-        rocks.includes(next) ||
-        seen.has(next)
-      )
-        continue;
-      seen.add(next);
-      queue.push([...path, next]);
-    }
-  }
-  return [];
-}
 function Drive() {
+  const [rocks, place] = useState(initialRocks),
+    [edit, editing] = useState(false),
+    [weather, sky] = useState("Day"),
+    [astar, choose] = useState(true),
+    [park, dock] = useState(false),
+    [record, log] = useState([54]),
+    [replay, play] = useState(-1);
+  const goal = park ? 4 : 8;
   const [auto, pilot] = useState(false),
     [preview, trace] = useState(false),
-    [scan, sense] = useState(false);
-  const [camera, toggle] = useState(false),
-    [heading, turn] = useState(0);
+    [scan, sense] = useState(false),
+    [camera, toggle] = useState(false);
   const [position, set] = useState(54),
-    [steps, count] = useState(0),
+    [heading, turn] = useState(0),
     [note, say] = useState("Reach the orange beacon.");
-  const route = plan(position),
-    nextCell = route[0];
+  const a = plan(position, goal, rocks, true),
+    d = plan(position, goal, rocks, false),
+    selected = astar ? a : d;
+  const route = selected.route,
+    playing = replay >= 0,
+    steps = playing ? replay : record.length - 1;
+  const nextCell = playing ? record[replay + 1] : route[0];
+  function reset(parking = park, map = rocks) {
+    pilot(false);
+    play(-1);
+    log([54]);
+    set(54);
+    turn(0);
+    trace(false);
+    editing(false);
+    dock(parking);
+    place(map);
+    say(parking ? "Park between the two rocks." : "Reach the orange beacon.");
+  }
   useEffect(() => {
-    if (!auto || nextCell === undefined) return;
+    if ((!auto && !playing) || nextCell === undefined) return;
     const timer = setTimeout(() => {
       turn(
         Math.atan2(
@@ -270,16 +269,29 @@ function Drive() {
         ),
       );
       set(nextCell);
-      count((n) => n + 1);
-      say(nextCell === 8 ? "Beacon reached!" : "Following planned route.");
-      if (nextCell === 8) pilot(false);
+      if (playing) {
+        const end = replay + 2 === record.length;
+        play(end ? -1 : replay + 1);
+        say(end ? "Replay complete." : "Replaying mission.");
+      } else {
+        log((prev) => [...prev, nextCell]);
+        say(
+          nextCell === goal
+            ? park
+              ? "Parked in the bay!"
+              : "Beacon reached!"
+            : "Following planned route.",
+        );
+        if (nextCell === goal) pilot(false);
+      }
     }, 550);
     return () => clearTimeout(timer);
-  }, [position, auto, nextCell]);
+  }, [auto, playing, replay, nextCell, position, goal, park, record.length]);
   function move(key: string) {
+    if (playing || edit) return;
     pilot(false);
     const direction = moves.find(([k]) => k === key);
-    if (!direction || position === 8) return;
+    if (!direction || position === goal) return;
     turn(Math.atan2(direction[1], -direction[2]));
     const x = (position % 9) + direction[1],
       y = Math.floor(position / 9) + direction[2],
@@ -289,24 +301,67 @@ function Drive() {
       return;
     }
     set(next);
-    count(steps + 1);
-    say(next === 8 ? "Beacon reached!" : "Path clear.");
+    log([...record, next]);
+    say(
+      next === goal
+        ? park
+          ? "Parked in the bay!"
+          : "Beacon reached!"
+        : "Path clear.",
+    );
+  }
+  function changeRock(i: number) {
+    if (!edit || [54, goal].includes(i)) return;
+    const map = rocks.includes(i)
+      ? rocks.filter((x) => x !== i)
+      : [...rocks, i];
+    place(map);
+    trace(true);
+    say(
+      plan(54, goal, map, true).route.length
+        ? "Map updated."
+        : "Route blocked. Remove an obstacle.",
+    );
   }
   return (
     <>
       <p className="demo-kicker">
-        {auto ? "Autonomous" : "Manual"} navigation · Simulated Martian terrain
+        {playing ? "Replay" : auto ? "Autonomous" : "Manual"} navigation ·
+        Simulated terrain
       </p>
-      <h3>Drive to the beacon</h3>
+      <h3>{park ? "Park between the rocks" : "Drive to the beacon"}</h3>
       <p>
-        Focus the map and use arrow keys, or tap the controls. Avoid the rocks.
+        Drive with the arrow keys or use autopilot. Each tile represents one
+        metre.
       </p>
-      <button aria-pressed={camera} onClick={() => toggle(!camera)}>
-        {camera ? "Hide camera" : "First-person camera"}
-      </button>
+      <div className="readouts">
+        <span>
+          Battery<b>{Math.max(0, 100 - steps)}%</b>
+        </span>
+        <span>
+          Speed<b>{auto || playing ? "1.82" : "0"} m/s</b>
+        </span>
+        <span>
+          Rocks within 2 m
+          <b>
+            {
+              rocks.filter(
+                (r) =>
+                  Math.hypot(
+                    (r % 9) - (position % 9),
+                    Math.floor(r / 9) - Math.floor(position / 9),
+                  ) <= 2,
+              ).length
+            }
+          </b>
+        </span>
+      </div>
       <div className="choices">
+        <button aria-pressed={camera} onClick={() => toggle(!camera)}>
+          {camera ? "Hide camera" : "First-person camera"}
+        </button>
         <button
-          disabled={!route.length}
+          disabled={!route.length || playing || edit}
           aria-pressed={auto}
           onClick={() => {
             pilot(!auto);
@@ -329,8 +384,27 @@ function Drive() {
           LiDAR
         </button>
       </div>
+      <div className="choices">
+        {["Day", "Night", "Dust storm"].map((w) => (
+          <button
+            key={w}
+            aria-pressed={weather === w}
+            onClick={() => {
+              sky(w);
+              toggle(true);
+            }}
+          >
+            {w}
+          </button>
+        ))}
+      </div>
       {preview && (
-        <p>Shortest path · {route.length} moves left · Known obstacle map</p>
+        <p>
+          {position !== goal && !route.length
+            ? "Route blocked"
+            : "Shortest path · " + route.length + " moves left"}{" "}
+          · Dots show the route. Shaded cells were searched.
+        </p>
       )}
       {scan && camera && (
         <p>Simulated LiDAR · Cyan points mark visible rock surfaces.</p>
@@ -341,8 +415,25 @@ function Drive() {
           position={position}
           heading={heading}
           rocks={rocks}
+          weather={weather}
+          goal={goal}
         />
       )}
+      <div className="choices">
+        {[a, d].map((r, i) => (
+          <button
+            key={i}
+            aria-pressed={astar === (i === 0)}
+            onClick={() => {
+              choose(i === 0);
+              trace(true);
+            }}
+          >
+            {i ? "Dijkstra" : "A*"} · {r.visited.size} cells
+          </button>
+        ))}
+      </div>
+      {edit && <p>Tap a tile to add or remove a rock, then finish editing.</p>}
       <div
         className={camera ? "terrain compact-map" : "terrain"}
         tabIndex={0}
@@ -355,28 +446,45 @@ function Drive() {
           }
         }}
       >
-        {Array.from({ length: 63 }, (_, i) => (
-          <span
-            key={i}
-            className={
-              position === i
-                ? "rover"
-                : rocks.includes(i)
-                  ? "rock"
-                  : i === 8
-                    ? "goal"
-                    : preview && route.includes(i)
-                      ? "planned"
-                      : ""
-            }
-          >
-            {position === i ? "▣" : i === 8 ? "◎" : ""}
-          </span>
-        ))}
+        {Array.from({ length: 63 }, (_, i) => {
+          const type =
+            i === position
+              ? "rover"
+              : rocks.includes(i)
+                ? "rock"
+                : i === goal
+                  ? "goal"
+                  : preview && route.includes(i)
+                    ? "planned"
+                    : preview && selected.visited.has(i)
+                      ? "searched"
+                      : "";
+          return (
+            <span
+              key={i}
+              className={type}
+              role={edit ? "button" : undefined}
+              tabIndex={edit ? 0 : undefined}
+              aria-label={
+                edit ? "Tile " + (i + 1) + " " + (type || "empty") : undefined
+              }
+              onKeyDown={(e) => {
+                if (edit && ["Enter", " "].includes(e.key)) {
+                  e.preventDefault();
+                  changeRock(i);
+                }
+              }}
+              onClick={() => changeRock(i)}
+            >
+              {i === position ? "▣" : i === goal ? (park ? "P" : "◎") : ""}
+            </span>
+          );
+        })}
       </div>
       <div className="demo-actions">
         {moves.map(([key, , , Icon]) => (
           <button
+            disabled={edit || playing}
             aria-label={"Drive " + key.slice(5).toLowerCase()}
             key={key}
             onClick={() => move(key)}
@@ -384,17 +492,7 @@ function Drive() {
             <Icon size={18} />
           </button>
         ))}
-        <button
-          aria-label="Reset rover"
-          onClick={() => {
-            pilot(false);
-            trace(false);
-            turn(0);
-            set(54);
-            count(0);
-            say("Reach the orange beacon.");
-          }}
-        >
+        <button aria-label="Reset rover" onClick={() => reset()}>
           <RotateCcw size={18} />
         </button>
       </div>
@@ -402,6 +500,42 @@ function Drive() {
         {note} · {steps} {steps === 1 ? "move" : "moves"} · Row{" "}
         {Math.floor(position / 9) + 1}, column {(position % 9) + 1}
       </p>
+      <div className="choices">
+        <button
+          disabled={auto || playing}
+          aria-pressed={edit}
+          onClick={() => {
+            if (!edit) reset();
+            editing(!edit);
+          }}
+        >
+          {edit ? "Finish editing" : "Edit obstacles"}
+        </button>
+        <button
+          disabled={record.length < 2 || auto || playing}
+          onClick={() => {
+            set(54);
+            turn(0);
+            play(0);
+            say("Replaying mission.");
+          }}
+        >
+          Replay mission
+        </button>
+        <button
+          aria-pressed={park}
+          onClick={() =>
+            reset(!park, park ? initialRocks : [...initialRocks, 3, 5])
+          }
+        >
+          {park ? "Beacon mission" : "Parking challenge"}
+        </button>
+        <button onClick={() => reset(false, initialRocks)}>Restore map</button>
+      </div>
+      <small>
+        Simulation only. Editing or switching missions resets the recorded
+        drive. Battery drops one point per move.
+      </small>
     </>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
-import {Voice} from "./preferences";
+import { Reply, localAnswer, hindiPrompts } from "./answers";
+import { Voice } from "./preferences";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -14,13 +15,14 @@ const prompts = [
   "Is he a fit for AI engineering?",
 ];
 export function Guide() {
+  const [hi, hindi] = useState(false);
   const path = usePathname();
   const dialog = useRef<HTMLDialogElement>(null),
     log = useRef<HTMLDivElement>(null);
   const [history, save] = useState<
     { question: string; reply: ReturnType<typeof answer> }[]
   >([]);
-  const [listeningAllowed,allow]=useState(false);
+  const [listeningAllowed, allow] = useState(false);
   const [question, write] = useState("");
   useEffect(() => {
     dialog.current?.close();
@@ -31,9 +33,10 @@ export function Guide() {
   function submit(text: string) {
     const q = text.trim();
     if (!q) return;
-    const reply = answer(
+    const reply = localAnswer(
       q,
       history.at(-1)?.reply.slug ?? path.split("/projects/")[1],
+      hi || /[ऀ-ॿ]/.test(q),
     );
     save([...history.slice(-11), { question: q, reply }]);
     write("");
@@ -41,19 +44,35 @@ export function Guide() {
   return (
     <aside className="guide print:hidden" aria-label="Portfolio tools">
       <div className="guide-dock">
+        <Link className="phone-link" href="/">
+          Home
+        </Link>
+        <Link className="phone-link" href="/#selected-work">
+          Work
+        </Link>
+        <Link className="phone-link" href="/lab">
+          Lab
+        </Link>
         <Link href="/explore" aria-label="Explore portfolio tools">
           <Compass size={19} />
         </Link>
         <button
           aria-label="Ask Nikhil AI"
-          onClick={() => {allow(true);dialog.current?.showModal()}}
+          onClick={() => {
+            allow(true);
+            dialog.current?.showModal();
+          }}
         >
           <Sparkles size={16} />
           Ask Nikhil AI
         </button>
       </div>
       <dialog
-        ref={dialog} onClose={()=>allow(false)}
+        ref={dialog}
+        onClose={() => {
+          allow(false);
+          window.speechSynthesis?.cancel();
+        }}
         aria-labelledby="guide-title"
         className="guide-dialog"
         data-lenis-prevent
@@ -75,15 +94,26 @@ export function Guide() {
             </button>
           </div>
           <p className="text-xs leading-relaxed opacity-75">
-            Local AI search across Nikhil’s public work. Typed questions stay in this tab.
+            <button
+              className="underline mr-2"
+              onClick={() => {
+                hindi(!hi);
+                save([]);
+                write("");
+                window.speechSynthesis?.cancel();
+              }}
+            >
+              {hi ? "English" : "हिन्दी"}
+            </button>
+            {hi ? "सवाल इसी टैब में रहते हैं।" : "Typed questions stay in this tab."}
           </p>
           <div className="guide-log" role="log" aria-live="polite" ref={log}>
             {!history.length ? (
               <>
                 <h3 className="text-2xl font-semibold tracking-tight my-4">
-                  What would you like to know?
+                  {hi ? "आप क्या जानना चाहते हैं?" : "What would you like to know?"}
                 </h3>
-                {prompts.map((p) => (
+                {(hi ? hindiPrompts : prompts).map((p) => (
                   <button className="suggest" key={p} onClick={() => submit(p)}>
                     {p} ↗
                   </button>
@@ -91,9 +121,14 @@ export function Guide() {
               </>
             ) : (
               history.map(({ question, reply }, i) => (
-                <div key={i}>
+                <div key={i + question}>
                   <div className="question">{question}</div>
-                  <p>{reply.body}</p>
+                  <Reply
+                    reply={reply}
+                    ask={submit}
+                    latest={i === history.length - 1}
+                    active={listeningAllowed}
+                  />
                   <div className="flex flex-wrap gap-3 my-3">
                     {reply.links.map(([label, url]) => (
                       <Link
@@ -117,7 +152,8 @@ export function Guide() {
               Clear conversation
             </button>
           )}
-          {listeningAllowed&&<Voice write={write}/>}<form
+          {listeningAllowed && <Voice hi={hi} write={write} />}
+          <form
             onSubmit={(e) => {
               e.preventDefault();
               submit(question);
@@ -125,7 +161,9 @@ export function Guide() {
           >
             <input
               aria-label="Ask about Nikhil"
-              placeholder="Ask about projects or experience…"
+              placeholder={
+                hi ? "अपना सवाल लिखें…" : "Ask about projects or experience…"
+              }
               maxLength={300}
               value={question}
               onChange={(e) => write(e.target.value)}
