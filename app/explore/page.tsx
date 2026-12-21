@@ -1,3 +1,5 @@
+import {Preferences} from "@/components/preferences";
+import {Benchmark} from "@/components/evidence";
 import Link from "next/link";
 import Image from "next/image";
 import QRCode from "qrcode";
@@ -12,6 +14,7 @@ export default async function Explore() {
       <h1>Explore</h1>
       <nav className="grid sm:grid-cols-2 gap-3">
         {[
+          ["Hiring studio", "/studio"],
           ["Engineering playground", "/lab"],
           ["Engineering notes", "/writing"],
           ["Compare projects", "/compare"],
@@ -23,7 +26,7 @@ export default async function Explore() {
             {title} ↗
           </Link>
         ))}
-      </nav>
+      </nav><Preferences/><Benchmark/>
       <section className="blueprint mt-6">
         <h2>Milestones</h2>
         <p>

@@ -109,6 +109,7 @@ export function Viewer({
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const small = matchMedia("(max-width: 767px)");
     function sync() {
+      const limited = ["lightweight","reduced motion"].includes(document.documentElement.dataset.mode||"");
       const ticket = ++version;
       instance.current?.dispose();
       instance.current = null;
@@ -116,11 +117,11 @@ export function Viewer({
       if (
         !visible ||
         document.hidden ||
-        (!enabled && (small.matches || motion.matches))
+        (!enabled && (small.matches || limited || motion.matches))
       )
         return;
-      options.current.reduced = motion.matches;
-      setReduced(motion.matches);
+      options.current.reduced = motion.matches || limited;
+      setReduced(motion.matches||limited);
       import("./renderer")
         .then(({ mount }) => {
           if (disposed || ticket !== version) return;

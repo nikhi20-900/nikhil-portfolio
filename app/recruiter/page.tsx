@@ -29,7 +29,7 @@ export default function Recruiter() {
         <a href={profile.linkedin}>LinkedIn ↗</a>
         <a href={profile.github}>GitHub ↗</a>
       </div>
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className="choices mb-6"><Link href="/studio">Match a job description ↗</Link><Link href="/studio#brief">Interview brief ↗</Link><Link href="/studio#schedule">Propose an interview ↗</Link></div><div className="grid gap-6 sm:grid-cols-2">
         <section>
           <h2>Experience</h2>
           <strong>

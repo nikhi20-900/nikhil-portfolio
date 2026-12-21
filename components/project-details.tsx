@@ -58,7 +58,7 @@ export function ProjectDetails({ project }: { project: Project }) {
       )}
       {[
         ["My contribution", project.contribution],
-        ["Engineering decision", project.decision],
+
         ["What I can demonstrate", project.evidence],
         ["Scope and limitations", project.limits],
       ].map(([label, description]) => (

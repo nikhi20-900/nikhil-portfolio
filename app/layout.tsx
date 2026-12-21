@@ -67,7 +67,7 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{document.documentElement.dataset.theme=localStorage.getItem('portfolio-theme')||'dark'}catch{}",
+              "try{const d=document.documentElement,m=matchMedia('(prefers-color-scheme: light)'),sync=()=>{const t=localStorage.getItem('portfolio-theme')||'dark';d.dataset.theme=t==='system'?(m.matches?'light':'dark'):t};sync();m.addEventListener('change',sync);d.dataset.mode=localStorage.getItem('portfolio-mode')||'standard'}catch{}",
           }}
         />
         {children}

@@ -1,4 +1,5 @@
 "use client";
+import {Voice} from "./preferences";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
@@ -19,6 +20,7 @@ export function Guide() {
   const [history, save] = useState<
     { question: string; reply: ReturnType<typeof answer> }[]
   >([]);
+  const [listeningAllowed,allow]=useState(false);
   const [question, write] = useState("");
   useEffect(() => {
     dialog.current?.close();
@@ -44,14 +46,14 @@ export function Guide() {
         </Link>
         <button
           aria-label="Ask Nikhil AI"
-          onClick={() => dialog.current?.showModal()}
+          onClick={() => {allow(true);dialog.current?.showModal()}}
         >
           <Sparkles size={16} />
           Ask Nikhil AI
         </button>
       </div>
       <dialog
-        ref={dialog}
+        ref={dialog} onClose={()=>allow(false)}
         aria-labelledby="guide-title"
         className="guide-dialog"
         data-lenis-prevent
@@ -73,8 +75,7 @@ export function Guide() {
             </button>
           </div>
           <p className="text-xs leading-relaxed opacity-75">
-            Local AI search across Nikhil’s public work. Questions stay in this
-            tab. You’re chatting with a portfolio guide.
+            Local AI search across Nikhil’s public work. Typed questions stay in this tab.
           </p>
           <div className="guide-log" role="log" aria-live="polite" ref={log}>
             {!history.length ? (
@@ -116,7 +117,7 @@ export function Guide() {
               Clear conversation
             </button>
           )}
-          <form
+          {listeningAllowed&&<Voice write={write}/>}<form
             onSubmit={(e) => {
               e.preventDefault();
               submit(question);

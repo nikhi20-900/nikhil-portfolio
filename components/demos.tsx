@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
-const Driver=dynamic(()=>import("./three/driver"),{ssr:false});
-import { useState } from "react";
+const Driver = dynamic(() => import("./three/driver"), { ssr: false });
+import { useEffect, useState } from "react";
 import {
   ArrowUp,
   ArrowDown,
@@ -223,15 +223,64 @@ const moves = [
 const rocks = [
   10, 11, 12, 14, 19, 23, 28, 30, 31, 32, 34, 39, 43, 46, 47, 48, 50, 51, 52,
 ];
+// Breadth-first search gives a shortest path on this equal-cost grid.
+function plan(origin: number) {
+  const queue = [[origin]],
+    seen = new Set([origin]);
+  for (const path of queue) {
+    const cell = path[path.length - 1];
+    if (cell === 8) return path.slice(1);
+    for (const [, dx, dy] of moves) {
+      const x = (cell % 9) + dx,
+        y = Math.floor(cell / 9) + dy,
+        next = x + 9 * y;
+      if (
+        x < 0 ||
+        x > 8 ||
+        y < 0 ||
+        y > 6 ||
+        rocks.includes(next) ||
+        seen.has(next)
+      )
+        continue;
+      seen.add(next);
+      queue.push([...path, next]);
+    }
+  }
+  return [];
+}
 function Drive() {
-  const [camera,toggle]=useState(false),[heading,turn]=useState(0);
+  const [auto, pilot] = useState(false),
+    [preview, trace] = useState(false),
+    [scan, sense] = useState(false);
+  const [camera, toggle] = useState(false),
+    [heading, turn] = useState(0);
   const [position, set] = useState(54),
     [steps, count] = useState(0),
     [note, say] = useState("Reach the orange beacon.");
+  const route = plan(position),
+    nextCell = route[0];
+  useEffect(() => {
+    if (!auto || nextCell === undefined) return;
+    const timer = setTimeout(() => {
+      turn(
+        Math.atan2(
+          (nextCell % 9) - (position % 9),
+          Math.floor(position / 9) - Math.floor(nextCell / 9),
+        ),
+      );
+      set(nextCell);
+      count((n) => n + 1);
+      say(nextCell === 8 ? "Beacon reached!" : "Following planned route.");
+      if (nextCell === 8) pilot(false);
+    }, 550);
+    return () => clearTimeout(timer);
+  }, [position, auto, nextCell]);
   function move(key: string) {
+    pilot(false);
     const direction = moves.find(([k]) => k === key);
     if (!direction || position === 8) return;
-    turn(Math.atan2(direction[1],-direction[2]));
+    turn(Math.atan2(direction[1], -direction[2]));
     const x = (position % 9) + direction[1],
       y = Math.floor(position / 9) + direction[2],
       next = y * 9 + x;
@@ -245,15 +294,57 @@ function Drive() {
   }
   return (
     <>
-      <p className="demo-kicker">Manual navigation · Simulated terrain</p>
+      <p className="demo-kicker">
+        {auto ? "Autonomous" : "Manual"} navigation · Simulated Martian terrain
+      </p>
       <h3>Drive to the beacon</h3>
       <p>
         Focus the map and use arrow keys, or tap the controls. Avoid the rocks.
       </p>
-      <button aria-pressed={camera} onClick={()=>toggle(!camera)}>{camera?"Hide camera":"First-person camera"}</button>
-      {camera&&<Driver position={position} heading={heading} rocks={rocks}/>}
+      <button aria-pressed={camera} onClick={() => toggle(!camera)}>
+        {camera ? "Hide camera" : "First-person camera"}
+      </button>
+      <div className="choices">
+        <button
+          disabled={!route.length}
+          aria-pressed={auto}
+          onClick={() => {
+            pilot(!auto);
+            trace(true);
+            say(auto ? "Autopilot paused." : "Following planned route.");
+          }}
+        >
+          {auto ? "Pause autopilot" : "Autopilot"}
+        </button>
+        <button aria-pressed={preview} onClick={() => trace(!preview)}>
+          Route
+        </button>
+        <button
+          aria-pressed={scan}
+          onClick={() => {
+            sense(!scan);
+            if (!scan) toggle(true);
+          }}
+        >
+          LiDAR
+        </button>
+      </div>
+      {preview && (
+        <p>Shortest path · {route.length} moves left · Known obstacle map</p>
+      )}
+      {scan && camera && (
+        <p>Simulated LiDAR · Cyan points mark visible rock surfaces.</p>
+      )}
+      {camera && (
+        <Driver
+          scan={scan}
+          position={position}
+          heading={heading}
+          rocks={rocks}
+        />
+      )}
       <div
-        className={camera?"terrain compact-map":"terrain"}
+        className={camera ? "terrain compact-map" : "terrain"}
         tabIndex={0}
         role="group"
         aria-label="Rover map. Use arrow keys to drive."
@@ -274,7 +365,9 @@ function Drive() {
                   ? "rock"
                   : i === 8
                     ? "goal"
-                    : ""
+                    : preview && route.includes(i)
+                      ? "planned"
+                      : ""
             }
           >
             {position === i ? "▣" : i === 8 ? "◎" : ""}
@@ -294,7 +387,10 @@ function Drive() {
         <button
           aria-label="Reset rover"
           onClick={() => {
-            turn(0);set(54);
+            pilot(false);
+            trace(false);
+            turn(0);
+            set(54);
             count(0);
             say("Reach the orange beacon.");
           }}
@@ -303,8 +399,8 @@ function Drive() {
         </button>
       </div>
       <p role="status">
-        {note} · {steps} {steps===1?"move":"moves"} · Row {Math.floor(position / 9) + 1}, column{" "}
-        {(position % 9) + 1}
+        {note} · {steps} {steps === 1 ? "move" : "moves"} · Row{" "}
+        {Math.floor(position / 9) + 1}, column {(position % 9) + 1}
       </p>
     </>
   );

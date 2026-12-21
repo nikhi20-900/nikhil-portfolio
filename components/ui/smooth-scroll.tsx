@@ -30,7 +30,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       dispose?.();
       dispose = undefined;
 
-      if (motion.matches) {
+      if (motion.matches || ["lightweight","reduced motion"].includes(document.documentElement.dataset.mode||"")) {
         setLenisInstance(null);
         return;
       }
@@ -67,7 +67,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   }, []);
 
   const scrollTo: SmoothScrollContextType["scrollTo"] = (target, options) => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = ["lightweight","reduced motion"].includes(document.documentElement.dataset.mode||"") || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (lenisInstance && !reduced) {
       lenisInstance.scrollTo(target, options);
       return;

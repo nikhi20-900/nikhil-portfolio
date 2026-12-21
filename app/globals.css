@@ -980,3 +980,33 @@ html:has(.model-expanded) {
     animation: arrive 0.25s ease-out;
   }
 }
+
+/* Hiring tools and interactive evidence */
+.choices {display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-block:10px}
+.choices :is(button,a) {font-size:14px;line-height:1.4;font-weight:550;border:1px solid #8796a555;border-radius:24px;padding:10px 15px;color:inherit;cursor:pointer}
+.choices button:first-letter{text-transform:uppercase}
+.choices :is(button,a):hover {border-color:#ed8936}
+.choices button[aria-pressed=true]{background:#fdba74;color:#171310;border-color:transparent}
+.studio h2,.studio h3 {font-weight:650;letter-spacing:-.025em;line-height:1.2;margin-block:12px}
+.studio h2{font-size:clamp(23px,4vw,34px)}
+.studio h3{font-size:21px}
+.studio p {margin:12px 0;line-height:1.62;opacity:.88}
+.studio :is(textarea,input){width:100%;min-width:0;display:block;padding:14px;background:var(--background);border:1px solid #8596a465;border-radius:12px;margin:12px 0;font-size:16px;color:inherit}
+.studio a {text-decoration:underline;text-underline-offset:4px}
+.studio article{border-top:1px solid #8596a445;padding-block:14px}
+.studio summary{cursor:pointer}
+.studio,.studio>*{min-width:0}
+.skillnet{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:20px}
+.skillnet svg{width:100%;max-width:420px}
+.meter{height:8px;border-radius:8px;background:#8596a445;margin:10px 0 20px}
+.meter div{height:100%;border-radius:8px;background:#fb923c;transition:width .4s}
+@media(max-width:640px){.skillnet{grid-template-columns:1fr;gap:0}}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #selected-work .gallery figure {overflow:hidden;border-radius:12px}
+ #selected-work .gallery img{transition:transform .65s cubic-bezier(.2,.8,.3,1)}
+ #selected-work .gallery:hover img{transform:scale(1.045)}
+}
+html:is([data-mode="lightweight"],[data-mode="reduced motion"]) :is(*, *::before, *::after){animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html:is([data-mode="lightweight"],[data-mode="reduced motion"]) #selected-work .gallery img{transform:none!important}
+html[data-mode="lightweight"] .bg-grain{display:none}
+.terrain .planned{background:radial-gradient(circle,#ffbd79 0 16%,#44312a 20% 100%)}
